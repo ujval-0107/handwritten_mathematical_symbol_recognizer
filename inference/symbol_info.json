@@ -1,0 +1,723 @@
+{
+  "0": {
+    "name": "Digit Zero",
+    "domain": "Arithmetic, Number Theory & Computing",
+    "significance": "Represents the additive identity and the absence of quantity in positional notation.",
+    "usage": "Numerical placeholder, zero vector or matrix origin, null element in algebra, and binary logic.",
+    "example": "x + 0 = x, \\quad \\det(A) = 0"
+  },
+  "1": {
+    "name": "Digit One",
+    "domain": "Arithmetic & Linear Algebra",
+    "significance": "Represents the multiplicative identity and unit quantity.",
+    "usage": "Counting base unit, identity scaling, probability certainty (P = 1), and unit vectors.",
+    "example": "a \\cdot 1 = a, \\quad P(\\Omega) = 1"
+  },
+  "o": {
+    "name": "Lowercase Latin Letter o",
+    "domain": "Asymptotic Analysis & Algebra",
+    "significance": "Denotes little-o asymptotic notation, a function variable, or an arbitrary group element.",
+    "usage": "Algorithm complexity bounds (strictly smaller growth), function composition shorthand, and algebraic unknowns.",
+    "example": "f(n) = o(g(n)) \\iff \\lim_{n\\to\\infty}\\frac{f(n)}{g(n)} = 0"
+  },
+  "O": {
+    "name": "Uppercase Latin Letter O",
+    "domain": "Computer Science & Geometry",
+    "significance": "Denotes Big-O asymptotic upper bounds or the geometric origin point.",
+    "usage": "Time/space complexity of algorithms, Taylor series error terms, and coordinate system origin.",
+    "example": "T(n) = O(n \\log n)"
+  },
+  "\\alpha": {
+    "name": "Lowercase Greek Alpha",
+    "domain": "Geometry, Statistics & Physics",
+    "significance": "Commonly represents a primary angle, significance level, or proportionality factor.",
+    "usage": "Triangle angles, hypothesis-test alpha level (0.05), learning rate in ML, and fine-structure constant.",
+    "example": "\\theta_{t+1} = \\theta_t - \\alpha \\nabla J(\\theta_t)"
+  },
+  "\\beta": {
+    "name": "Lowercase Greek Beta",
+    "domain": "Statistics, Physics & Calculus",
+    "significance": "Represents a secondary angle, regression coefficient, or Type II error probability.",
+    "usage": "Linear regression weights, beta decay/velocity ratio v/c in relativity, and Euler's Beta function.",
+    "example": "y = \\beta_0 + \\beta_1 x + \\varepsilon"
+  },
+  "\\gamma": {
+    "name": "Lowercase Greek Gamma",
+    "domain": "Physics, Calculus & Reinforcement Learning",
+    "significance": "Denotes the Lorentz factor, discount factor, or Euler-Mascheroni constant.",
+    "usage": "Special relativity time dilation, RL reward discounting, and photon notation in physics.",
+    "example": "\\gamma = \\frac{1}{\\sqrt{1 - v^2/c^2}}"
+  },
+  "\\Gamma": {
+    "name": "Uppercase Greek Gamma",
+    "domain": "Calculus, Probability & Physics",
+    "significance": "Represents the Gamma function extending factorials to real and complex numbers.",
+    "usage": "Probability distributions (Gamma/Beta), Christoffel symbols in general relativity, and circulation.",
+    "example": "\\Gamma(n) = (n - 1)! = \\int_0^{\\infty} t^{n-1} e^{-t}\\,dt"
+  },
+  "\\delta": {
+    "name": "Lowercase Greek Delta",
+    "domain": "Calculus, Signal Processing & Physics",
+    "significance": "Denotes an infinitesimally small change, Dirac delta impulse, or Kronecker delta.",
+    "usage": "Epsilon-delta limit proofs, unit impulse response in DSP, and variational calculus.",
+    "example": "\\forall \\varepsilon > 0,\\; \\exists \\delta > 0"
+  },
+  "\\Delta": {
+    "name": "Uppercase Greek Delta",
+    "domain": "Calculus, Physics & Engineering",
+    "significance": "Represents a finite difference, change in a quantity, or the Laplacian operator.",
+    "usage": "Slope/rate of change (Delta y / Delta x), discriminant of quadratics, and heat/wave PDEs.",
+    "example": "\\Delta E = m c^2, \\quad \\Delta x = x_2 - x_1"
+  },
+  "\\epsilon": {
+    "name": "Lowercase Greek Epsilon",
+    "domain": "Real Analysis, ML & Physics",
+    "significance": "Represents an arbitrarily small positive quantity or numerical tolerance.",
+    "usage": "Limit definitions, numerical convergence tolerance, differential privacy, and electric permittivity.",
+    "example": "|f(x) - L| < \\epsilon"
+  },
+  "\\varepsilon": {
+    "name": "Variant Lowercase Greek Epsilon",
+    "domain": "Real Analysis, Statistics & Electromagnetism",
+    "significance": "Denotes a small positive margin, residual error term, or material permittivity.",
+    "usage": "Regression noise terms, epsilon-greedy exploration in RL, and strain in continuum mechanics.",
+    "example": "y_i = f(x_i) + \\varepsilon_i"
+  },
+  "\\zeta": {
+    "name": "Lowercase Greek Zeta",
+    "domain": "Number Theory & Control Systems",
+    "significance": "Represents the Riemann zeta function or the damping ratio of an oscillator.",
+    "usage": "Prime distribution theory, underdamped/overdamped control systems, and complex roots of unity.",
+    "example": "\\zeta(s) = \\sum_{n=1}^{\\infty} \\frac{1}{n^s}"
+  },
+  "\\eta": {
+    "name": "Lowercase Greek Eta",
+    "domain": "Machine Learning, Physics & Economics",
+    "significance": "Denotes efficiency, learning rate, or dynamic fluid viscosity.",
+    "usage": "Gradient descent step size, thermodynamic Carnot efficiency, and elasticity in economics.",
+    "example": "\\eta = \\frac{W_{\\text{out}}}{Q_{\\text{in}}}"
+  },
+  "\\theta": {
+    "name": "Lowercase Greek Theta",
+    "domain": "Trigonometry, Statistics & Machine Learning",
+    "significance": "Represents a planar angle or a vector of learnable model parameters.",
+    "usage": "Polar coordinates, trigonometric functions, and neural network weight parameterization.",
+    "example": "\\sin^2\\theta + \\cos^2\\theta = 1"
+  },
+  "\\Theta": {
+    "name": "Uppercase Greek Theta",
+    "domain": "Computer Science & Thermodynamics",
+    "significance": "Denotes tight Big-Theta asymptotic growth bounds or potential temperature.",
+    "usage": "Exact algorithm time complexity bounds and Heaviside step function notation.",
+    "example": "T(n) = \\Theta(n \\log n)"
+  },
+  "\\vartheta": {
+    "name": "Variant Lowercase Greek Theta",
+    "domain": "Number Theory, Physics & Statistics",
+    "significance": "Variant form of theta used for Chebyshev functions, angles, or auxiliary parameters.",
+    "usage": "Jacobi theta functions, spherical coordinates, and statistical nuisance parameters.",
+    "example": "\\vartheta(x) = \\sum_{p \\le x} \\ln p"
+  },
+  "\\iota": {
+    "name": "Lowercase Greek Iota",
+    "domain": "Logic, Algebra & Computing",
+    "significance": "Represents an inclusion map, definite description operator, or small index increment.",
+    "usage": "Set inclusion embeddings, APL/Go index generation, and tensor contraction notation.",
+    "example": "\\iota: A \\hookrightarrow B"
+  },
+  "\\kappa": {
+    "name": "Lowercase Greek Kappa",
+    "domain": "Differential Geometry & Linear Algebra",
+    "significance": "Denotes curvature of a curve or the condition number of a matrix.",
+    "usage": "Numerical stability analysis, Cohen's kappa agreement score, and thermal conductivity.",
+    "example": "\\kappa(A) = \\|A\\|\\,\\|A^{-1}\\|"
+  },
+  "\\varkappa": {
+    "name": "Variant Lowercase Greek Kappa",
+    "domain": "Differential Geometry & Physics",
+    "significance": "Stylistic variant of kappa used for curvature or coupling constants.",
+    "usage": "Riemannian geometry, Einstein gravitational constant, and specialized tensor equations.",
+    "example": "G_{\\mu\\nu} = \\varkappa T_{\\mu\\nu}"
+  },
+  "\\lambda": {
+    "name": "Lowercase Greek Lambda",
+    "domain": "Linear Algebra, Physics & Computer Science",
+    "significance": "Represents an eigenvalue, wavelength, Poisson rate, or regularization weight.",
+    "usage": "Matrix eigendecomposition, wave optics, L2 regularization penalty, and lambda calculus.",
+    "example": "A v = \\lambda v"
+  },
+  "\\Lambda": {
+    "name": "Uppercase Greek Lambda",
+    "domain": "Cosmology, Linear Algebra & Particle Physics",
+    "significance": "Denotes a diagonal eigenvalue matrix, cosmological constant, or von Mangoldt function.",
+    "usage": "Spectral decomposition (Q Lambda Q^T), Einstein field equations, and gauge scale parameters.",
+    "example": "A = Q \\Lambda Q^{-1}"
+  },
+  "\\mu": {
+    "name": "Lowercase Greek Mu",
+    "domain": "Statistics, Physics & Calculus",
+    "significance": "Represents the population mean, friction coefficient, or metric micro- prefix.",
+    "usage": "Expected value in probability, static/kinetic friction in mechanics, and chemical potential.",
+    "example": "\\mu = \\frac{1}{N}\\sum_{i=1}^{N} x_i"
+  },
+  "\\nu": {
+    "name": "Lowercase Greek Nu",
+    "domain": "Physics, Statistics & Fluid Mechanics",
+    "significance": "Denotes wave frequency, degrees of freedom, or kinematic viscosity.",
+    "usage": "Planck energy relation (E = h nu), Student's t-distribution degrees of freedom, and neutrino physics.",
+    "example": "E = h\\nu"
+  },
+  "\\xi": {
+    "name": "Lowercase Greek Xi",
+    "domain": "Numerical Analysis, Physics & Probability",
+    "significance": "Represents an intermediate point in Taylor's theorem, damping ratio, or random variable.",
+    "usage": "Mean value theorem error bounds, correlation length in physics, and Markov chain states.",
+    "example": "R_n(x) = \\frac{f^{(n+1)}(\\xi)}{(n+1)!}(x-a)^{n+1}"
+  },
+  "\\Xi": {
+    "name": "Uppercase Greek Xi",
+    "domain": "Statistical Mechanics & Physics",
+    "significance": "Denotes the grand canonical partition function or Xi baryon particles.",
+    "usage": "Thermodynamic ensemble sums, stochastic process spaces, and high-energy physics.",
+    "example": "\\Xi = \\sum_{s} e^{-\\beta(E_s - \\mu N_s)}"
+  },
+  "\\pi": {
+    "name": "Lowercase Greek Pi",
+    "domain": "Geometry, Trigonometry & Probability",
+    "significance": "Fundamental mathematical constant equal to a circle's circumference divided by its diameter.",
+    "usage": "Circle/sphere formulas, radian angles, Fourier transforms, and policy/prior distributions.",
+    "example": "A = \\pi r^2, \\quad e^{i\\pi} + 1 = 0"
+  },
+  "\\Pi": {
+    "name": "Uppercase Greek Pi",
+    "domain": "Algebra, Topology & Probability",
+    "significance": "Denotes a Cartesian product, projection operator, or product sequence.",
+    "usage": "Indexed product notation, homotopy groups, and relational algebra projection.",
+    "example": "\\Pi_{i=1}^{n} X_i"
+  },
+  "\\varpi": {
+    "name": "Variant Lowercase Greek Pi",
+    "domain": "Astrophysics & Complex Analysis",
+    "significance": "Variant of pi denoting longitude of periapsis, uniformizer, or angular frequency.",
+    "usage": "Orbital mechanics, algebraic number theory local parameters, and elliptic functions.",
+    "example": "\\varpi = \\omega + \\Omega"
+  },
+  "\\rho": {
+    "name": "Lowercase Greek Rho",
+    "domain": "Statistics, Physics & Linear Algebra",
+    "significance": "Represents density, Pearson correlation coefficient, or spectral radius.",
+    "usage": "Mass/charge density, statistical correlation, resistivity, and spherical radius coordinates.",
+    "example": "\\rho_{X,Y} = \\frac{\\text{cov}(X,Y)}{\\sigma_X \\sigma_Y}"
+  },
+  "\\varrho": {
+    "name": "Variant Lowercase Greek Rho",
+    "domain": "Continuum Mechanics & Statistics",
+    "significance": "Variant of rho used to distinguish density or correlation from radius r.",
+    "usage": "Fluid dynamics density fields, rank correlation, and algebraic geometry.",
+    "example": "\\nabla \\cdot (\\varrho \\mathbf{u}) = 0"
+  },
+  "\\sigma": {
+    "name": "Lowercase Greek Sigma",
+    "domain": "Statistics, Signal Processing & Physics",
+    "significance": "Represents standard deviation, the sigmoid activation, or electrical conductivity.",
+    "usage": "Normal distribution spread, logistic regression/neural activations, and mechanical stress.",
+    "example": "\\sigma(z) = \\frac{1}{1 + e^{-z}}"
+  },
+  "\\Sigma": {
+    "name": "Uppercase Greek Sigma",
+    "domain": "Linear Algebra, Statistics & Automata",
+    "significance": "Denotes a covariance matrix, singular value matrix (SVD), or formal alphabet.",
+    "usage": "Multivariate Gaussian covariance, SVD decomposition, and formal language theory.",
+    "example": "A = U \\Sigma V^T"
+  },
+  "\\tau": {
+    "name": "Lowercase Greek Tau",
+    "domain": "Physics, Engineering & Calculus",
+    "significance": "Represents torque, a time constant, shear stress, or the circle constant 2*pi.",
+    "usage": "Rotational mechanics, RC circuit time constants, and Kendall's tau rank correlation.",
+    "example": "\\tau = r \\times F"
+  },
+  "\\phi": {
+    "name": "Lowercase Greek Phi",
+    "domain": "Geometry, Number Theory & Physics",
+    "significance": "Denotes the golden ratio, Euler's totient function, or an azimuthal angle.",
+    "usage": "Spherical coordinates, RSA cryptography totient, electric potential, and feature maps.",
+    "example": "\\phi = \\frac{1 + \\sqrt{5}}{2}"
+  },
+  "\\Phi": {
+    "name": "Uppercase Greek Phi",
+    "domain": "Statistics, Physics & Linear Algebra",
+    "significance": "Represents the standard normal CDF, magnetic/electric flux, or a basis matrix.",
+    "usage": "Z-score probability lookups, Gauss's and Faraday's laws, and kernel feature matrices.",
+    "example": "\\Phi_B = \\iint_S \\mathbf{B} \\cdot d\\mathbf{A}"
+  },
+  "\\varphi": {
+    "name": "Variant Lowercase Greek Phi",
+    "domain": "Number Theory, Analysis & Physics",
+    "significance": "Preferred mathematical form of phi for homomorphisms, angles, and test functions.",
+    "usage": "Euler's totient function, phase angle in waves, and smooth bump functions.",
+    "example": "\\varphi(pq) = (p-1)(q-1)"
+  },
+  "\\chi": {
+    "name": "Lowercase Greek Chi",
+    "domain": "Statistics, Chemistry & Topology",
+    "significance": "Denotes the chi-squared statistic, indicator function, or Euler characteristic.",
+    "usage": "Goodness-of-fit hypothesis tests, electronegativity, and chromatic number in graph theory.",
+    "example": "\\chi^2 = \\sum \\frac{(O_i - E_i)^2}{E_i}"
+  },
+  "\\psi": {
+    "name": "Lowercase Greek Psi",
+    "domain": "Quantum Mechanics & Signal Processing",
+    "significance": "Represents a quantum wave function, mother wavelet, or digamma function.",
+    "usage": "Schrodinger equation eigenstates, wavelet transforms, and stream functions in fluids.",
+    "example": "\\hat{H}\\psi = E\\psi"
+  },
+  "\\Psi": {
+    "name": "Uppercase Greek Psi",
+    "domain": "Quantum Mechanics & Control Theory",
+    "significance": "Denotes a multi-particle wave function or state-transition matrix.",
+    "usage": "Time-dependent quantum systems, vector autoregression, and thermodynamic potentials.",
+    "example": "i\\hbar \\frac{\\partial \\Psi}{\\partial t} = \\hat{H}\\Psi"
+  },
+  "\\omega": {
+    "name": "Lowercase Greek Omega",
+    "domain": "Physics, Probability & Set Theory",
+    "significance": "Represents angular velocity, a sample outcome, or the first infinite ordinal.",
+    "usage": "Circular motion (omega = 2 pi f), Fourier frequency, and sample space outcomes.",
+    "example": "\\omega = 2\\pi f"
+  },
+  "\\Omega": {
+    "name": "Uppercase Greek Omega",
+    "domain": "Probability, Computer Science & Physics",
+    "significance": "Denotes the sample space, Big-Omega lower complexity bound, or electrical Ohms.",
+    "usage": "Total probability space, algorithm lower bounds, and solid angle measurements.",
+    "example": "P(\\Omega) = 1, \\quad R = 10\\,\\Omega"
+  },
+  "\\int": {
+    "name": "Integral Sign",
+    "domain": "Calculus, Physics & Probability",
+    "significance": "Denotes continuous summation (antiderivative or area/volume under a curve).",
+    "usage": "Definite/indefinite integration, probability expectations, and work/energy calculations.",
+    "example": "\\int_a^b f(x)\\,dx = F(b) - F(a)"
+  },
+  "\\oint": {
+    "name": "Contour Integral",
+    "domain": "Vector Calculus, Complex Analysis & Physics",
+    "significance": "Represents integration along a closed curve or contour in 2D/3D or complex space.",
+    "usage": "Ampere's law, Cauchy's integral theorem, and fluid circulation around a closed loop.",
+    "example": "\\oint_C \\mathbf{F} \\cdot d\\mathbf{r}"
+  },
+  "\\oiint": {
+    "name": "Closed Surface Integral",
+    "domain": "Vector Calculus & Electromagnetism",
+    "significance": "Represents flux integration over a closed two-dimensional surface.",
+    "usage": "Gauss's law for electricity/magnetism and the Divergence Theorem.",
+    "example": "\\oiint_S \\mathbf{E} \\cdot d\\mathbf{A} = \\frac{Q}{\\varepsilon_0}"
+  },
+  "\\varoiint": {
+    "name": "Closed Surface Integral (Variant)",
+    "domain": "Vector Calculus & Electromagnetism",
+    "significance": "Stylistic variant of the closed surface integral representing total outward flux.",
+    "usage": "Maxwell's equations in integral form and continuum conservation laws.",
+    "example": "\\varoiint_{\\partial V} \\mathbf{J} \\cdot d\\mathbf{S} = 0"
+  },
+  "\\fint": {
+    "name": "Principal Value / Average Integral",
+    "domain": "Real & Complex Analysis",
+    "significance": "Denotes the Cauchy principal value integral or average value over a domain.",
+    "usage": "Evaluating singular integrals and normalized mean integral bounds in PDEs.",
+    "example": "\\fint_B u(x)\\,dx = \\frac{1}{|B|}\\int_B u(x)\\,dx"
+  },
+  "\\sum": {
+    "name": "Summation Operator",
+    "domain": "Calculus, Statistics & Linear Algebra",
+    "significance": "Represents the discrete sum of an indexed sequence of terms.",
+    "usage": "Infinite series, empirical loss functions in ML, dot products, and sample means.",
+    "example": "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}"
+  },
+  "\\prod": {
+    "name": "Product Operator",
+    "domain": "Algebra, Probability & Number Theory",
+    "significance": "Represents the repeated multiplication of an indexed sequence of terms.",
+    "usage": "Factorials, likelihood functions of independent variables, and Euler products.",
+    "example": "\\prod_{i=1}^{n} x_i = x_1 x_2 \\cdots x_n"
+  },
+  "\\coprod": {
+    "name": "Coproduct Operator",
+    "domain": "Category Theory & Topology",
+    "significance": "Denotes the categorical coproduct or disjoint union of mathematical objects.",
+    "usage": "Direct sums of algebraic structures and disjoint unions of topological spaces.",
+    "example": "A \\coprod B = A \\sqcup B"
+  },
+  "\\partial": {
+    "name": "Partial Derivative",
+    "domain": "Multivariable Calculus & Physics",
+    "significance": "Indicates differentiation with respect to one variable while holding others constant.",
+    "usage": "Partial differential equations, backpropagation gradients, and boundary operators.",
+    "example": "\\frac{\\partial f}{\\partial x}"
+  },
+  "\\nabla": {
+    "name": "Nabla / Del Operator",
+    "domain": "Vector Calculus, Physics & Machine Learning",
+    "significance": "Vector differential operator representing gradient, divergence, or curl.",
+    "usage": "Gradient descent optimization, Maxwell's equations, and Navier-Stokes fluid flow.",
+    "example": "\\nabla f = \\left(\\frac{\\partial f}{\\partial x}, \\frac{\\partial f}{\\partial y}\\right)"
+  },
+  "\\infty": {
+    "name": "Infinity",
+    "domain": "Calculus, Set Theory & Topology",
+    "significance": "Represents an unbounded quantity larger than any finite real number.",
+    "usage": "Asymptotic limits, improper integrals, infinite series, and extended real intervals.",
+    "example": "\\lim_{x \\to \\infty} \\frac{1}{x} = 0"
+  },
+  "\\div": {
+    "name": "Division Sign (Obelus)",
+    "domain": "Arithmetic & Elementary Algebra",
+    "significance": "Indicates arithmetic division of the dividend by the divisor.",
+    "usage": "Ratio computation, elementary arithmetic expressions, and quotient operations.",
+    "example": "a \\div b = \\frac{a}{b}"
+  },
+  "\\times": {
+    "name": "Multiplication / Cross Product",
+    "domain": "Arithmetic, Linear Algebra & Set Theory",
+    "significance": "Denotes scalar multiplication, Cartesian set products, or 3D vector cross products.",
+    "usage": "Torque/angular momentum in 3D physics, matrix dimensions (m x n), and Cartesian products.",
+    "example": "\\mathbf{a} \\times \\mathbf{b}, \\quad A \\times B"
+  },
+  "\\pm": {
+    "name": "Plus-Minus Sign",
+    "domain": "Algebra, Statistics & Experimental Science",
+    "significance": "Indicates both positive and negative values or a symmetric measurement margin.",
+    "usage": "Quadratic formula roots, confidence intervals, and sensor error tolerances.",
+    "example": "x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}"
+  },
+  "\\mp": {
+    "name": "Minus-Plus Sign",
+    "domain": "Trigonometry & Algebra",
+    "significance": "Paired with plus-minus to indicate opposite sign selection in dual identities.",
+    "usage": "Trigonometric sum/difference formulas and conjugate algebraic pairs.",
+    "example": "\\cos(\\alpha \\pm \\beta) = \\cos\\alpha\\cos\\beta \\mp \\sin\\alpha\\sin\\beta"
+  },
+  "\\cdot": {
+    "name": "Center Dot / Dot Product",
+    "domain": "Arithmetic & Linear Algebra",
+    "significance": "Represents scalar multiplication or the inner (dot) product of two vectors.",
+    "usage": "Vector projections, work done (F dot d), and avoiding ambiguity with variable x.",
+    "example": "\\mathbf{u} \\cdot \\mathbf{v} = \\|\\mathbf{u}\\|\\|\\mathbf{v}\\|\\cos\\theta"
+  },
+  "+": {
+    "name": "Plus Sign",
+    "domain": "Arithmetic, Algebra & Linear Algebra",
+    "significance": "Denotes addition, positive polarity, or the direct sum of spaces.",
+    "usage": "Scalar/vector/matrix addition and unary positive signs.",
+    "example": "a + b = b + a"
+  },
+  "-": {
+    "name": "Minus Sign",
+    "domain": "Arithmetic & Algebra",
+    "significance": "Denotes subtraction, additive inverse, or negative polarity.",
+    "usage": "Differences, negative numbers, and inverse operations.",
+    "example": "a - b = a + (-b)"
+  },
+  "\\sqrt{}": {
+    "name": "Square Root (Radical)",
+    "domain": "Algebra, Geometry & Statistics",
+    "significance": "Represents the principal non-negative number whose square equals the radicand.",
+    "usage": "Euclidean distance, standard deviation from variance, and quadratic solutions.",
+    "example": "\\sqrt{a^2 + b^2} = c"
+  },
+  "\\sqrt": {
+    "name": "Square Root (Radical)",
+    "domain": "Algebra, Geometry & Statistics",
+    "significance": "Represents the principal non-negative number whose square equals the radicand.",
+    "usage": "Euclidean distance, standard deviation from variance, and quadratic solutions.",
+    "example": "\\sqrt{a^2 + b^2} = c"
+  },
+  "\\leq": {
+    "name": "Less Than or Equal To",
+    "domain": "Order Theory, Optimization & Analysis",
+    "significance": "States that the left quantity is strictly smaller than or equal to the right.",
+    "usage": "Inequality constraints in linear programming, bounds in proofs, and comparisons.",
+    "example": "x \\leq y \\iff y - x \\ge 0"
+  },
+  "\\leqslant": {
+    "name": "Less Than or Equal To (Slanted)",
+    "domain": "Order Theory & Analysis",
+    "significance": "Slanted typographic variant stating the left value does not exceed the right.",
+    "usage": "European mathematical typesetting for upper bounds and partial orders.",
+    "example": "0 \\leqslant P(A) \\leqslant 1"
+  },
+  "\\geq": {
+    "name": "Greater Than or Equal To",
+    "domain": "Order Theory, Optimization & Analysis",
+    "significance": "States that the left quantity is strictly larger than or equal to the right.",
+    "usage": "Non-negativity constraints, lower bounds, and Chebyshev/Markov inequalities.",
+    "example": "x^2 \\geq 0 \\quad \\forall x \\in \\mathbb{R}"
+  },
+  "\\geqslant": {
+    "name": "Greater Than or Equal To (Slanted)",
+    "domain": "Order Theory & Analysis",
+    "significance": "Slanted typographic variant stating the left value is at least the right.",
+    "usage": "European mathematical typesetting for lower bounds and inequalities.",
+    "example": "n \\geqslant 1"
+  },
+  "<": {
+    "name": "Strictly Less Than",
+    "domain": "Arithmetic, Analysis & Computer Science",
+    "significance": "Indicates the left value is strictly smaller than the right value.",
+    "usage": "Open intervals, strict inequalities, and loop termination conditions.",
+    "example": "0 < \\varepsilon < 1"
+  },
+  ">": {
+    "name": "Strictly Greater Than",
+    "domain": "Arithmetic, Analysis & Computer Science",
+    "significance": "Indicates the left value is strictly larger than the right value.",
+    "usage": "Positivity conditions, strict lower bounds, and comparison operators.",
+    "example": "\\det(A) > 0"
+  },
+  "\\neq": {
+    "name": "Not Equal To",
+    "domain": "Algebra, Logic & Computer Science",
+    "significance": "Asserts that two mathematical expressions do not evaluate to the same value.",
+    "usage": "Non-zero denominator guards, distinctness constraints, and inequalities.",
+    "example": "\\frac{1}{x}, \\quad x \\neq 0"
+  },
+  "\\approx": {
+    "name": "Approximately Equal To",
+    "domain": "Numerical Methods, Physics & Engineering",
+    "significance": "Indicates that two quantities are numerically close enough for practical accuracy.",
+    "usage": "Floating-point approximations, Taylor truncations, and physical constants.",
+    "example": "\\pi \\approx 3.14159"
+  },
+  "\\equiv": {
+    "name": "Identical / Congruent To",
+    "domain": "Number Theory, Logic & Algebra",
+    "significance": "Denotes modular congruence, logical equivalence, or definitional identity.",
+    "usage": "Modular arithmetic in cryptography, polynomial identities, and function definitions.",
+    "example": "a \\equiv b \\pmod{m}"
+  },
+  "\\not\\equiv": {
+    "name": "Not Congruent / Not Identical",
+    "domain": "Number Theory & Logic",
+    "significance": "Asserts that two expressions are not congruent modulo m or not identically equal.",
+    "usage": "Modular non-equivalence proofs and disproving algebraic identities.",
+    "example": "a \\not\\equiv b \\pmod{m}"
+  },
+  "\\cong": {
+    "name": "Congruent / Isomorphic To",
+    "domain": "Geometry & Abstract Algebra",
+    "significance": "Denotes geometric congruence (same shape and size) or algebraic isomorphism.",
+    "usage": "Triangle congruence proofs and group/ring isomorphisms.",
+    "example": "\\triangle ABC \\cong \\triangle DEF"
+  },
+  "\\propto": {
+    "name": "Proportional To",
+    "domain": "Physics, Chemistry & Statistics",
+    "significance": "States that one variable changes as a constant scalar multiple of another.",
+    "usage": "Hooke's law, Bayes' theorem (posterior proportional to likelihood x prior), and scaling laws.",
+    "example": "F \\propto a, \\quad P(\\theta|x) \\propto P(x|\\theta)P(\\theta)"
+  },
+  "\\in": {
+    "name": "Element Membership",
+    "domain": "Set Theory & All Mathematics",
+    "significance": "States that an element belongs to a specified set or space.",
+    "usage": "Variable domain declarations, vector space membership, and set-builder definitions.",
+    "example": "x \\in \\mathbb{R}^n"
+  },
+  "\\notin": {
+    "name": "Not an Element Of",
+    "domain": "Set Theory & Logic",
+    "significance": "States that an element does not belong to the given set.",
+    "usage": "Exclusion domains, proof by contradiction, and complement definitions.",
+    "example": "0 \\notin \\mathbb{R}^+"
+  },
+  "\\subset": {
+    "name": "Subset / Proper Subset",
+    "domain": "Set Theory & Topology",
+    "significance": "Indicates that every element of the left set is contained in the right set.",
+    "usage": "Subspaces, topological open subsets, and event hierarchies in probability.",
+    "example": "\\mathbb{N} \\subset \\mathbb{Z} \\subset \\mathbb{Q}"
+  },
+  "\\subseteq": {
+    "name": "Subset or Equal To",
+    "domain": "Set Theory & Topology",
+    "significance": "States that the left set is contained in the right set and may equal it.",
+    "usage": "Formal subspace proofs, subgroup conditions, and inclusion bounds.",
+    "example": "A \\subseteq B \\iff (x \\in A \\Rightarrow x \\in B)"
+  },
+  "\\supset": {
+    "name": "Superset / Proper Superset",
+    "domain": "Set Theory",
+    "significance": "Indicates that the left set contains all elements of the right set.",
+    "usage": "Set containment hierarchies and domain extensions.",
+    "example": "\\mathbb{R} \\supset \\mathbb{Q}"
+  },
+  "\\supseteq": {
+    "name": "Superset or Equal To",
+    "domain": "Set Theory",
+    "significance": "States that the left set contains every element of the right set (possibly equal).",
+    "usage": "Lattice ordering and algebraic closure properties.",
+    "example": "A \\supseteq B"
+  },
+  "\\cup": {
+    "name": "Set Union",
+    "domain": "Set Theory & Probability",
+    "significance": "Combines all elements belonging to at least one of the operand sets.",
+    "usage": "Disjoint/overlapping event probabilities (P(A or B)) and interval unions.",
+    "example": "A \\cup B = \\{x \\mid x \\in A \\lor x \\in B\\}"
+  },
+  "\\cap": {
+    "name": "Set Intersection",
+    "domain": "Set Theory & Probability",
+    "significance": "Extracts elements shared simultaneously by both operand sets.",
+    "usage": "Joint probability events (P(A and B)) and feasible constraint regions.",
+    "example": "A \\cap B = \\{x \\mid x \\in A \\land x \\in B\\}"
+  },
+  "\\emptyset": {
+    "name": "Empty Set",
+    "domain": "Set Theory & Logic",
+    "significance": "Represents the unique set containing zero elements.",
+    "usage": "Mutually exclusive events, unsatisfiable constraints, and base cases in induction.",
+    "example": "A \\cap A^c = \\emptyset"
+  },
+  "\\varnothing": {
+    "name": "Empty Set (Circular Variant)",
+    "domain": "Set Theory & Topology",
+    "significance": "Modern Bourbaki symbol for the unique set containing no elements.",
+    "usage": "Measure zero sets, disjoint intersections, and empty solution spaces.",
+    "example": "S = \\varnothing"
+  },
+  "\\forall": {
+    "name": "Universal Quantifier (For All)",
+    "domain": "Predicate Logic & Formal Proofs",
+    "significance": "Asserts that a predicate holds true for every member of a domain.",
+    "usage": "Formal mathematical theorems, epsilon-delta definitions, and program verification.",
+    "example": "\\forall x \\in \\mathbb{R},\\; x^2 \\ge 0"
+  },
+  "\\exists": {
+    "name": "Existential Quantifier (There Exists)",
+    "domain": "Predicate Logic & Formal Proofs",
+    "significance": "Asserts that at least one member of a domain satisfies the given predicate.",
+    "usage": "Existence theorems, fixed-point proofs, and database query semantics.",
+    "example": "\\exists x \\in \\mathbb{R} \\text{ s.t. } x^2 = 2"
+  },
+  "\\nexists": {
+    "name": "Negated Existential Quantifier",
+    "domain": "Predicate Logic & Proofs",
+    "significance": "Asserts that no element in the domain satisfies the given condition.",
+    "usage": "Impossibility proofs and empty solution declarations.",
+    "example": "\\nexists x \\in \\mathbb{R} \\text{ s.t. } x^2 = -1"
+  },
+  "\\Delta": {
+    "name": "Uppercase Greek Delta",
+    "domain": "Calculus, Physics & Engineering",
+    "significance": "Represents a finite change, quadratic discriminant, or the Laplacian operator.",
+    "usage": "Rates of change (Delta y / Delta x), PDEs, and symmetric set differences.",
+    "example": "\\Delta = b^2 - 4ac"
+  },
+  "\\triangle": {
+    "name": "Geometric Triangle",
+    "domain": "Euclidean Geometry & Graphics",
+    "significance": "Denotes a three-sided polygon or symmetric difference between two sets.",
+    "usage": "Naming triangle vertices (triangle ABC), mesh topology, and set symmetric difference.",
+    "example": "\\triangle ABC \\sim \\triangle DEF"
+  },
+  "\\vartriangle": {
+    "name": "Upward Triangle Operator",
+    "domain": "Geometry & Operator Calculus",
+    "significance": "Denotes a forward difference operator or geometric triangle marker.",
+    "usage": "Finite difference calculus and symbolic diagram annotations.",
+    "example": "\\vartriangle f(x) = f(x+1) - f(x)"
+  },
+  "\\rightarrow": {
+    "name": "Right Arrow (Maps To / Approaches)",
+    "domain": "Calculus, Logic & Type Theory",
+    "significance": "Indicates function codomain mapping, limit approach, or conditional implication.",
+    "usage": "Function signatures (f: X -> Y), limit expressions (x -> 0), and state transitions.",
+    "example": "f: \\mathbb{R} \\rightarrow \\mathbb{R}, \\quad x \\rightarrow \\infty"
+  },
+  "\\Rightarrow": {
+    "name": "Double Right Arrow (Implies)",
+    "domain": "Propositional Logic & Proofs",
+    "significance": "Denotes logical implication ('if P then Q') or convergence in distribution.",
+    "usage": "Deductive proof steps, if-then rules, and probabilistic weak convergence.",
+    "example": "A = B \\Rightarrow A^2 = B^2"
+  },
+  "\\Leftrightarrow": {
+    "name": "Double Bidirectional Arrow (If and Only If)",
+    "domain": "Logic & Formal Proofs",
+    "significance": "Denotes logical equivalence: both conditions imply each other.",
+    "usage": "Necessary-and-sufficient theorem statements and equivalence transformations.",
+    "example": "ab = 0 \\Leftrightarrow a = 0 \\lor b = 0"
+  },
+  "\\mapsto": {
+    "name": "Maps To (Elementwise)",
+    "domain": "Algebra & Functional Programming",
+    "significance": "Shows how a specific input element is transformed by a function.",
+    "usage": "Anonymous inline function definitions and coordinate mappings.",
+    "example": "x \\mapsto x^2 + 1"
+  },
+  "\\mathbb{R}": {
+    "name": "Blackboard Bold R (Real Numbers)",
+    "domain": "Real Analysis, Linear Algebra & ML",
+    "significance": "Denotes the complete ordered field of all real numbers.",
+    "usage": "Continuous function domains, n-dimensional Euclidean space R^n, and loss codomains.",
+    "example": "f: \\mathbb{R}^n \\rightarrow \\mathbb{R}"
+  },
+  "\\mathbb{N}": {
+    "name": "Blackboard Bold N (Natural Numbers)",
+    "domain": "Number Theory & Discrete Math",
+    "significance": "Denotes the set of positive (or non-negative) counting integers.",
+    "usage": "Sequence indexing, mathematical induction, and algorithm input sizes.",
+    "example": "n \\in \\mathbb{N}"
+  },
+  "\\mathbb{Z}": {
+    "name": "Blackboard Bold Z (Integers)",
+    "domain": "Number Theory & Abstract Algebra",
+    "significance": "Denotes the ring of all positive, negative, and zero whole numbers.",
+    "usage": "Modular arithmetic, lattice coordinates, and integer programming.",
+    "example": "\\mathbb{Z} / p\\mathbb{Z}"
+  },
+  "\\mathbb{Q}": {
+    "name": "Blackboard Bold Q (Rational Numbers)",
+    "domain": "Number Theory & Algebra",
+    "significance": "Denotes the field of all numbers expressible as ratios of two integers.",
+    "usage": "Field extensions, density arguments in analysis, and rational approximations.",
+    "example": "\\mathbb{Q} = \\left\\{\\frac{p}{q} \\mid p, q \\in \\mathbb{Z},\\; q \\neq 0\\right\\}"
+  },
+  "\\perp": {
+    "name": "Perpendicular / Orthogonal",
+    "domain": "Geometry, Linear Algebra & Probability",
+    "significance": "Indicates two lines, planes, or vectors intersect at a 90-degree right angle.",
+    "usage": "Orthogonal bases, independent events, and contradictory bottom symbol in logic.",
+    "example": "\\mathbf{u} \\perp \\mathbf{v} \\iff \\mathbf{u} \\cdot \\mathbf{v} = 0"
+  },
+  "\\parallel": {
+    "name": "Parallel Lines / Norm",
+    "domain": "Geometry & Linear Algebra",
+    "significance": "Denotes non-intersecting parallel lines or vector/matrix norm delimiters.",
+    "usage": "Euclidean parallel relations, parallel resistors, and L2 vector norms.",
+    "example": "L_1 \\parallel L_2, \\quad \\|\\mathbf{x}\\|_2"
+  },
+  "\\hbar": {
+    "name": "Reduced Planck Constant (h-bar)",
+    "domain": "Quantum Mechanics & Physics",
+    "significance": "Fundamental quantum of angular momentum equal to Planck's constant divided by 2*pi.",
+    "usage": "Heisenberg uncertainty principle, Schrodinger equation, and commutation relations.",
+    "example": "\\Delta x \\Delta p \\ge \\frac{\\hbar}{2}"
+  },
+  "\\ell": {
+    "name": "Script Lowercase l (ell)",
+    "domain": "Geometry, Linear Algebra & Quantum Physics",
+    "significance": "Distinguishes length, index, or angular momentum quantum number from digit 1.",
+    "usage": "Arc length, l_p sequence spaces, azimuthal quantum number, and loss functions.",
+    "example": "\\|x\\|_{\\ell_2} = \\sqrt{\\sum_i x_i^2}"
+  },
+  "\\aleph": {
+    "name": "Hebrew Aleph",
+    "domain": "Set Theory & Cardinal Arithmetic",
+    "significance": "Denotes the cardinality (size) of infinite well-ordered sets.",
+    "usage": "Countable infinity (aleph-null) and continuum hypothesis comparisons.",
+    "example": "|\\mathbb{N}| = \\aleph_0"
+  }
+}
