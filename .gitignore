@@ -1,0 +1,20 @@
+# Python caches & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# IDE & agent tooling
+.vscode/
+.agent/
+.agents/
+.impeccable/
+skills-lock.json
+
+# OS & environment secrets
+.DS_Store
+Thumbs.db
+.env
+*.log
