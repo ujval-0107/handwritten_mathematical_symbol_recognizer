@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="color-scheme" content="light" />
-  <title>Handwritten Math Symbol Recognizer</title>
+  <title>Handwritten Math Symbol Recognizer · SE-ResNet Studio</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     rel="stylesheet"
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
   />
   <link
     rel="stylesheet"
@@ -24,23 +24,40 @@
   <style>
     :root {
       color-scheme: light;
-      --bg-ivory: #FFFDF2;
-      --primary-cobalt: #274DEA;
-      --accent-lime: #C2FF00;
-      --accent-cyan: #7FDCFC;
-      --accent-pink: #FFB3EA;
-      --surface-white: #FFFFFF;
-      --ink-dark: #14171F;
+      --bg-canvas: #F4F4F4;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8F9FA;
+      --surface-hover: #EDF0F5;
+      --border-subtle: #DCDFE4;
+      --border-strong: #161616;
+      --ink-primary: #161616;
+      --ink-secondary: #525252;
+      --ink-muted: #6F6F6F;
 
-      --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --ibm-blue: #0F62FE;
+      --ibm-blue-hover: #0043CE;
+      --ibm-blue-tint: #EDF5FF;
+      --ibm-blue-border: #78A9FF;
 
-      --radius-panel: 12px;
-      --radius-control: 8px;
-      --radius-pill: 999px;
+      --status-green: #198038;
+      --status-green-bg: #DEFBE6;
+      --warn-bg: #FFF8E1;
+      --warn-border: #B28600;
+      --warn-text: #5C4300;
+      --err-bg: #FFF1F1;
+      --err-border: #DA1E28;
+      --err-text: #750E13;
 
-      accent-color: var(--accent-lime);
-      scrollbar-color: var(--ink-dark) var(--bg-ivory);
+      --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-lg: 10px;
+      --radius-md: 6px;
+      --radius-sm: 4px;
+      --shadow-surface: 0 1px 3px rgba(22, 22, 22, 0.06), 0 1px 2px rgba(22, 22, 22, 0.04);
+
+      accent-color: var(--ibm-blue);
+      scrollbar-color: #8D8D8D var(--bg-canvas);
     }
 
     *,
@@ -50,39 +67,36 @@
     }
 
     ::selection {
-      background: var(--accent-lime);
-      color: var(--ink-dark);
+      background: #D0E2FF;
+      color: var(--ink-primary);
     }
 
     body {
       margin: 0;
       min-block-size: 100dvb;
-      font-family: var(--font-display);
-      background-color: var(--bg-ivory);
-      background-image: radial-gradient(rgba(20, 23, 31, 0.14) 1px, transparent 1px);
-      background-size: 20px 20px;
-      color: var(--ink-dark);
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
       line-height: 1.5;
-      padding-block: 1.5rem 2.5rem;
-      padding-inline: 1.25rem;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .studio-shell {
-      inline-size: min(100%, 1060px);
+    /* Top IBM-Style Header Strip */
+    .topbar {
+      background: var(--surface);
+      border-block-end: 1px solid var(--border-subtle);
+      padding-block: 0.9rem;
+      padding-inline: 1.5rem;
+    }
+
+    .topbar-inner {
+      inline-size: min(100%, 1180px);
       margin-inline: auto;
-      display: grid;
-      gap: 1.5rem;
-    }
-
-    /* Open Editorial Masthead (no redundant card box) */
-    .masthead {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
       justify-content: space-between;
       gap: 1rem;
-      padding-block-end: 1.1rem;
-      border-block-end: 1.5px solid var(--ink-dark);
     }
 
     .brand {
@@ -92,99 +106,108 @@
     }
 
     .brand-mark {
-      inline-size: 44px;
-      block-size: 44px;
-      border-radius: var(--radius-control);
-      border: 1.5px solid var(--ink-dark);
-      box-shadow: 2px 2px 0 var(--ink-dark);
+      inline-size: 40px;
+      block-size: 40px;
+      border-radius: var(--radius-md);
+      background: var(--ibm-blue);
+      color: #FFFFFF;
       display: grid;
       place-items: center;
-      background: var(--primary-cobalt);
-      color: var(--surface-white);
-      font-family: "Cambria Math", "Times New Roman", serif;
-      font-size: 1.45rem;
-      font-weight: 700;
       flex-shrink: 0;
     }
 
-    .masthead h1 {
+    .brand-title {
       margin: 0;
-      font-size: 1.5rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.2;
-      color: var(--ink-dark);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+      color: var(--ink-primary);
     }
 
-    .masthead p {
-      margin: 0.18rem 0 0;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--ink-dark);
-      opacity: 0.78;
+    .brand-sub {
+      margin: 0.1rem 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      gap: 0.65rem;
     }
 
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding-block: 0.42rem;
-      padding-inline: 0.85rem;
-      border-radius: var(--radius-pill);
-      background: var(--surface-white);
-      border: 1.5px solid var(--ink-dark);
-      box-shadow: 2px 2px 0 var(--ink-dark);
+      gap: 0.45rem;
+      padding-block: 0.38rem;
+      padding-inline: 0.78rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
       font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--ink-dark);
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-primary);
     }
 
     .status-pill.ready {
-      background: var(--accent-lime);
+      background: var(--status-green-bg);
+      border-color: #6FDC8C;
+      color: #0E6027;
     }
 
     .status-pill.offline {
-      background: var(--accent-pink);
+      background: var(--err-bg);
+      border-color: #FFB3B8;
+      color: var(--err-text);
     }
 
     .status-dot {
-      inline-size: 9px;
-      block-size: 9px;
+      inline-size: 8px;
+      block-size: 8px;
       border-radius: 50%;
-      border: 1.5px solid var(--ink-dark);
-      background: var(--surface-white);
-      flex-shrink: 0;
+      background: var(--ink-muted);
     }
 
     .status-dot.ready {
-      background: var(--primary-cobalt);
+      background: var(--status-green);
     }
 
     .status-dot.offline {
-      background: var(--ink-dark);
+      background: var(--err-border);
     }
 
-    /* Two-Panel Studio Workbench */
+    /* Main Page Shell */
+    .shell {
+      inline-size: min(100%, 1180px);
+      margin-inline: auto;
+      padding-block: 1.5rem 2.5rem;
+      padding-inline: 1.5rem;
+    }
+
     .workbench {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 920px) {
       .workbench {
         grid-template-columns: minmax(0, 1fr);
       }
     }
 
     .panel {
-      background: var(--surface-white);
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-panel);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-surface);
       padding: 1.35rem;
-      box-shadow: 3px 3px 0 var(--ink-dark);
       display: grid;
       gap: 1.15rem;
     }
@@ -195,51 +218,61 @@
       align-items: safe center;
       justify-content: space-between;
       gap: 0.6rem;
+      padding-block-end: 0.8rem;
+      border-block-end: 1px solid var(--border-subtle);
     }
 
     .panel-title {
       margin: 0;
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: -0.015em;
-      color: var(--ink-dark);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
-    .mode-badge {
+    .mode-tag {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 600;
       padding-block: 0.2rem;
-      padding-inline: 0.6rem;
-      border-radius: var(--radius-pill);
-      background: var(--bg-ivory);
-      border: 1.5px solid var(--ink-dark);
-      color: var(--ink-dark);
+      padding-inline: 0.55rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
     }
 
-    .mode-badge.photo {
-      background: var(--accent-cyan);
+    .mode-tag.photo {
+      background: var(--ibm-blue-tint);
+      border-color: var(--ibm-blue-border);
+      color: var(--ibm-blue-hover);
     }
 
-    /* Single-layer Drawing Canvas Stage (no nested card wrappers) */
+    /* Drawing Canvas Stage */
     .canvas-stage {
       position: relative;
       inline-size: 100%;
       max-inline-size: 380px;
       margin-inline: auto;
       aspect-ratio: 1 / 1;
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-control);
-      background: var(--surface-white);
+      border: 1.5px solid #C6C6C6;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
       overflow: hidden;
-      transition: border-color 150ms ease-out, background-color 150ms ease-out;
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+
+    .canvas-stage:hover {
+      border-color: #8D8D8D;
     }
 
     .canvas-stage.drag-over {
+      border-color: var(--ibm-blue);
       border-style: dashed;
       border-width: 2px;
-      border-color: var(--primary-cobalt);
-      background: var(--accent-cyan);
+      box-shadow: inset 0 0 0 3px rgba(15, 98, 254, 0.12);
     }
 
     .canvas-guides {
@@ -247,8 +280,8 @@
       inset: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(20, 23, 31, 0.08) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(20, 23, 31, 0.08) 1px, transparent 1px);
+        linear-gradient(to right, rgba(22, 22, 22, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 22, 22, 0.05) 1px, transparent 1px);
       background-size: 50% 50%;
       background-position: -1px -1px;
     }
@@ -261,10 +294,8 @@
       padding: 1.5rem;
       text-align: center;
       pointer-events: none;
-      color: var(--ink-dark);
-      opacity: 0.68;
-      font-size: 0.88rem;
-      font-weight: 600;
+      color: var(--ink-secondary);
+      font-size: 0.875rem;
       transition: opacity 150ms ease-out;
     }
 
@@ -275,8 +306,8 @@
     .canvas-placeholder-inner {
       display: grid;
       justify-items: center;
-      gap: 0.5rem;
-      max-inline-size: 24ch;
+      gap: 0.45rem;
+      max-inline-size: 26ch;
     }
 
     #draw-canvas {
@@ -287,27 +318,58 @@
       touch-action: none;
     }
 
-    /* Streamlined Control Strip */
-    .controls {
-      display: grid;
-      gap: 0.85rem;
+    /* Quick Presentation Sample Presets */
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      gap: 0.45rem;
     }
 
-    .pen-strip {
+    .presets-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      margin-inline-end: 0.15rem;
+    }
+
+    .preset-btn {
+      padding-block: 0.28rem;
+      padding-inline: 0.62rem;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+    }
+
+    .preset-btn:hover:not(:disabled) {
+      background: var(--ibm-blue-tint);
+      border-color: var(--ibm-blue-border);
+      color: var(--ibm-blue-hover);
+    }
+
+    /* Pen Control & Action Buttons */
+    .pen-row {
       display: flex;
       align-items: safe center;
       gap: 0.75rem;
-      padding-block: 0.35rem;
-      border-block: 1px solid rgba(20, 23, 31, 0.16);
+      padding-block: 0.5rem;
+      padding-inline: 0.75rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
     }
 
     .stroke-control {
       display: flex;
       align-items: safe center;
       gap: 0.65rem;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: var(--ink-dark);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink-primary);
       flex: 1;
     }
 
@@ -317,18 +379,22 @@
       cursor: pointer;
     }
 
-    .mono-value {
+    .mono-val {
       font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 700;
+      font-size: 0.78rem;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      min-inline-size: 3.1ch;
+      color: var(--ink-secondary);
+      min-inline-size: 3.2ch;
       text-align: end;
     }
 
-    .pen-dot-wrap {
+    .pen-dot-box {
       inline-size: 26px;
       block-size: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -336,92 +402,79 @@
 
     .pen-dot {
       border-radius: 50%;
-      background: var(--ink-dark);
+      background: var(--ink-primary);
       inline-size: 14px;
       block-size: 14px;
-      transition: inline-size 120ms ease-out, block-size 120ms ease-out;
     }
 
     .actions {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.6rem;
+      gap: 0.55rem;
     }
 
     button {
       font: inherit;
       cursor: pointer;
-      border-radius: var(--radius-control);
-      border: 1.5px solid var(--ink-dark);
-      box-shadow: 2px 2px 0 var(--ink-dark);
-      padding-block: 0.62rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      padding-block: 0.58rem;
       padding-inline: 0.85rem;
-      font-weight: 700;
-      font-size: 0.88rem;
+      font-weight: 600;
+      font-size: 0.86rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 0.42rem;
-      transition: background-color 150ms ease-out, color 150ms ease-out;
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      button {
-        transition:
-          background-color 150ms ease-out,
-          color 150ms ease-out,
-          transform 90ms ease-out,
-          box-shadow 90ms ease-out;
-      }
-
-      button:hover:not(:disabled) {
-        transform: translate(-1px, -1px);
-        box-shadow: 3px 3px 0 var(--ink-dark);
-      }
-
-      button:active:not(:disabled) {
-        transform: translate(2px, 2px);
-        box-shadow: 0 0 0 var(--ink-dark);
-      }
+      gap: 0.4rem;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
     }
 
     button:focus-visible,
     input:focus-visible {
-      outline: 2.5px solid var(--primary-cobalt);
+      outline: 2px solid var(--ibm-blue);
       outline-offset: 2px;
     }
 
     button:disabled {
       opacity: 0.45;
       cursor: not-allowed;
-      box-shadow: none;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #8D8D8D;
     }
 
     .btn-secondary {
-      background: var(--surface-white);
-      color: var(--ink-dark);
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: var(--bg-ivory);
-    }
-
-    .btn-upload {
-      background: var(--accent-cyan);
-      color: var(--ink-dark);
-    }
-
-    .btn-upload:hover:not(:disabled) {
-      background: #67d3fb;
+      background: var(--surface-hover);
+      border-color: #8D8D8D;
     }
 
     .btn-primary {
-      background: var(--primary-cobalt);
-      color: var(--surface-white);
+      background: var(--ibm-blue);
+      border-color: var(--ibm-blue);
+      color: #FFFFFF;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #1d3fd1;
+      background: var(--ibm-blue-hover);
+      border-color: var(--ibm-blue-hover);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
     }
 
     .spinner {
@@ -444,97 +497,125 @@
       }
     }
 
-    .shortcut-row {
+    .shortcut-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
-      gap: 0.75rem;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--ink-dark);
+      gap: 0.85rem;
+      font-size: 0.78rem;
+      color: var(--ink-secondary);
     }
 
     kbd {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding-block: 0.12rem;
-      padding-inline: 0.42rem;
-      border-radius: 5px;
-      background: var(--accent-pink);
-      border: 1.5px solid var(--ink-dark);
-      color: var(--ink-dark);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding-block: 0.1rem;
+      padding-inline: 0.38rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
     }
 
-    /* Output Header Meta & 32x32 Model Input Thumbnail */
-    .header-meta {
+    /* Pipeline Telemetry Strip (Glass-Box Explainability) */
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-block: 0.65rem;
+      padding-inline: 0.85rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .tensor-preview-group {
+      display: flex;
+      align-items: safe center;
+      gap: 0.65rem;
+    }
+
+    .tensor-box {
+      inline-size: 44px;
+      block-size: 44px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .tensor-img {
+      display: none;
+      inline-size: 100%;
+      block-size: 100%;
+      image-rendering: pixelated;
+    }
+
+    .tensor-img.show {
+      display: block;
+    }
+
+    .tensor-empty {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--ink-muted);
+    }
+
+    .tensor-img.show + .tensor-empty {
+      display: none;
+    }
+
+    .tensor-caption {
+      display: grid;
+      gap: 0.08rem;
+    }
+
+    .tensor-caption strong {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .tensor-caption span {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-secondary);
+    }
+
+    .metrics-pills {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.45rem;
     }
 
-    .latency-badge {
+    .metric-chip {
       font-family: var(--font-mono);
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding-block: 0.2rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding-block: 0.22rem;
       padding-inline: 0.55rem;
-      border-radius: var(--radius-pill);
-      background: var(--bg-ivory);
-      border: 1.5px solid var(--ink-dark);
-      color: var(--ink-dark);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
       font-variant-numeric: tabular-nums;
     }
 
-    .latency-badge:empty {
-      display: none;
-    }
-
-    .model-preview-wrap {
-      display: none;
-      align-items: center;
-      gap: 0.45rem;
-      padding-block: 0.15rem;
-      padding-inline: 0.5rem 0.2rem;
-      border-radius: var(--radius-control);
-      background: var(--bg-ivory);
-      border: 1.5px solid var(--ink-dark);
-    }
-
-    .model-preview-wrap.show {
-      display: inline-flex;
-    }
-
-    .model-preview-label {
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--ink-dark);
-    }
-
-    .model-preview-img {
-      display: block;
-      inline-size: 36px;
-      block-size: 36px;
-      image-rendering: pixelated;
-      background: var(--surface-white);
-      border: 1.5px solid var(--ink-dark);
-      border-radius: 4px;
-    }
-
-    /* Notices & Empty State */
+    /* Alert Banners */
     .banner {
       padding-block: 0.65rem;
-      padding-inline: 0.9rem;
-      border-radius: var(--radius-control);
-      font-size: 0.86rem;
-      font-weight: 700;
-      border: 1.5px solid var(--ink-dark);
-      background: var(--accent-pink);
-      color: var(--ink-dark);
+      padding-inline: 0.85rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: 1px solid transparent;
       display: none;
       align-items: safe center;
       gap: 0.55rem;
@@ -544,51 +625,64 @@
       display: flex;
     }
 
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .banner.error {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+
     .banner svg {
       flex-shrink: 0;
     }
 
     .empty-state {
-      padding-block: 2.75rem;
+      padding-block: 2.5rem;
       padding-inline: 1.5rem;
       text-align: center;
-      color: var(--ink-dark);
-      background: var(--bg-ivory);
-      border-radius: var(--radius-control);
-      border: 1.5px dashed var(--ink-dark);
-      font-size: 0.92rem;
-      font-weight: 600;
+      color: var(--ink-secondary);
+      background: var(--surface-subtle);
+      border: 1px dashed #C6C6C6;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
     }
 
     .empty-state p {
       margin: 0 auto;
-      max-inline-size: 36ch;
+      max-inline-size: 40ch;
     }
 
-    /* Dominant #1 Winner Showcase + Compact #2/#3 Runner-Up Ledger */
+    /* Dominant #1 Winner + Compact #2/#3 Candidates */
     .predictions-stack {
       display: grid;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
     .winner-card {
       display: grid;
       grid-template-columns: 92px minmax(0, 1fr);
       gap: 1rem;
-      padding: 1.05rem;
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-panel);
-      background: var(--bg-ivory);
-      box-shadow: 2px 2px 0 var(--ink-dark);
+      padding: 1rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
       align-items: center;
       cursor: pointer;
-      transition: outline-color 140ms ease-out;
+      transition: border-color 140ms ease-out, background-color 140ms ease-out;
     }
 
-    .winner-card.is-selected,
-    .runnerup-row.is-selected {
-      outline: 2.5px solid var(--primary-cobalt);
-      outline-offset: -2.5px;
+    .winner-card:hover {
+      background: var(--ibm-blue-tint);
+    }
+
+    .winner-card.is-selected {
+      border: 2px solid var(--ibm-blue);
+      background: var(--ibm-blue-tint);
     }
 
     .winner-glyph {
@@ -596,21 +690,21 @@
       block-size: 92px;
       display: grid;
       place-items: center;
-      background: var(--surface-white);
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-control);
-      font-size: 2.6rem;
-      color: var(--ink-dark);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 2.65rem;
+      color: var(--ink-primary);
       overflow: hidden;
     }
 
     .winner-body {
       min-inline-size: 0;
       display: grid;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
 
-    .winner-top-row {
+    .winner-top {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
@@ -620,25 +714,25 @@
 
     .winner-badge {
       font-family: var(--font-mono);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding-block: 0.18rem;
+      padding-block: 0.16rem;
       padding-inline: 0.55rem;
-      border-radius: var(--radius-pill);
-      background: var(--accent-lime);
-      border: 1.5px solid var(--ink-dark);
-      color: var(--ink-dark);
+      border-radius: 999px;
+      background: var(--ibm-blue);
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
     }
 
-    .winner-confidence {
+    .winner-conf {
       font-family: var(--font-mono);
       font-size: 1.05rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: var(--ink-dark);
+      color: var(--ink-primary);
     }
 
-    .winner-action-row {
+    .winner-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
@@ -648,9 +742,9 @@
 
     .winner-latex {
       font-family: var(--font-mono);
-      font-size: 1.32rem;
-      font-weight: 700;
-      color: var(--ink-dark);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--ink-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -660,9 +754,9 @@
       list-style: none;
       margin: 0;
       padding: 0;
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-control);
-      background: var(--surface-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface);
       overflow: hidden;
     }
 
@@ -671,25 +765,31 @@
       grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
       align-items: center;
       gap: 0.75rem;
-      padding-block: 0.65rem;
-      padding-inline: 0.8rem;
+      padding-block: 0.62rem;
+      padding-inline: 0.85rem;
       cursor: pointer;
       transition: background-color 140ms ease-out;
     }
 
-    .runnerup-row:hover {
-      background: var(--bg-ivory);
+    .runnerup-row + .runnerup-row {
+      border-block-start: 1px solid var(--border-subtle);
     }
 
-    .runnerup-row + .runnerup-row {
-      border-block-start: 1.5px solid var(--ink-dark);
+    .runnerup-row:hover {
+      background: var(--surface-subtle);
+    }
+
+    .runnerup-row.is-selected {
+      background: var(--ibm-blue-tint);
+      outline: 2px solid var(--ibm-blue);
+      outline-offset: -2px;
     }
 
     .runnerup-rank {
       font-family: var(--font-mono);
       font-size: 0.78rem;
       font-weight: 700;
-      color: var(--ink-dark);
+      color: var(--ink-secondary);
       text-align: center;
     }
 
@@ -698,11 +798,11 @@
       block-size: 42px;
       display: grid;
       place-items: center;
-      background: var(--bg-ivory);
-      border: 1px solid rgba(20, 23, 31, 0.25);
-      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
       font-size: 1.25rem;
-      color: var(--ink-dark);
+      color: var(--ink-primary);
       overflow: hidden;
     }
 
@@ -722,8 +822,8 @@
     .runnerup-latex {
       font-family: var(--font-mono);
       font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--ink-dark);
+      font-weight: 600;
+      color: var(--ink-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -732,30 +832,29 @@
     .runnerup-conf {
       font-family: var(--font-mono);
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
-      color: var(--ink-dark);
+      color: var(--ink-secondary);
       white-space: nowrap;
     }
 
     .bar-track {
       inline-size: 100%;
-      block-size: 9px;
-      background: var(--accent-cyan);
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-pill);
+      block-size: 7px;
+      background: #E0E0E0;
+      border-radius: 999px;
       overflow: hidden;
     }
 
     .runnerup-row .bar-track {
-      block-size: 6px;
-      border-width: 1px;
+      block-size: 5px;
     }
 
     .bar-fill {
       inline-size: 0%;
       block-size: 100%;
-      background: var(--primary-cobalt);
+      background: var(--ibm-blue);
+      border-radius: 999px;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -765,99 +864,105 @@
     }
 
     .copy-btn {
-      padding-block: 0.42rem;
-      padding-inline: 0.78rem;
-      font-size: 0.8rem;
-      background: var(--surface-white);
-      color: var(--ink-dark);
+      padding-block: 0.38rem;
+      padding-inline: 0.72rem;
+      font-size: 0.78rem;
+      background: var(--surface);
+      color: var(--ink-primary);
       min-inline-size: 5rem;
     }
 
+    .copy-btn:hover:not(:disabled) {
+      background: var(--surface-hover);
+      border-color: #8D8D8D;
+    }
+
     .winner-card .copy-btn {
-      background: var(--primary-cobalt);
-      color: var(--surface-white);
-      padding-block: 0.48rem;
-      padding-inline: 0.9rem;
+      background: var(--ibm-blue);
+      border-color: var(--ibm-blue);
+      color: #FFFFFF;
+      padding-block: 0.44rem;
+      padding-inline: 0.88rem;
     }
 
     .winner-card .copy-btn:hover:not(:disabled) {
-      background: #1d3fd1;
-    }
-
-    .runnerup-row .copy-btn:hover:not(:disabled) {
-      background: var(--accent-cyan);
+      background: var(--ibm-blue-hover);
+      border-color: var(--ibm-blue-hover);
     }
 
     .copy-btn.copied,
     .winner-card .copy-btn.copied {
-      background: var(--accent-lime);
-      color: var(--ink-dark);
+      background: var(--status-green-bg);
+      border-color: #6FDC8C;
+      color: #0E6027;
     }
 
-    /* Symbol Significance & Usage Card */
+    /* Symbol Significance & Usage Inspector */
     .details-card {
       display: none;
       gap: 0.85rem;
       padding: 1.05rem;
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-control);
-      background: var(--bg-ivory);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
     }
 
     .details-card.show {
       display: grid;
     }
 
-    .details-top {
+    .details-header {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
       justify-content: space-between;
       gap: 0.5rem;
-      padding-block-end: 0.65rem;
-      border-block-end: 1px solid rgba(20, 23, 31, 0.16);
+      padding-block-end: 0.6rem;
+      border-block-end: 1px solid var(--border-subtle);
     }
 
-    .details-title-group {
+    .details-title-wrap {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
       gap: 0.5rem;
     }
 
-    .details-rank-pill {
+    .details-rank {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
       padding-block: 0.14rem;
       padding-inline: 0.48rem;
-      border-radius: var(--radius-pill);
-      background: var(--surface-white);
-      border: 1.5px solid var(--ink-dark);
-      color: var(--ink-dark);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-primary);
     }
 
-    .details-rank-pill.rank-1 {
-      background: var(--accent-lime);
+    .details-rank.rank-1 {
+      background: var(--ibm-blue);
+      border-color: var(--ibm-blue);
+      color: #FFFFFF;
     }
 
     .details-name {
       margin: 0;
       font-size: 0.98rem;
-      font-weight: 700;
-      color: var(--ink-dark);
+      font-weight: 600;
+      color: var(--ink-primary);
     }
 
     .domain-pill {
       font-family: var(--font-mono);
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 600;
       padding-block: 0.2rem;
       padding-inline: 0.58rem;
-      border-radius: var(--radius-pill);
-      background: var(--accent-cyan);
-      border: 1.5px solid var(--ink-dark);
-      color: var(--ink-dark);
+      border-radius: 999px;
+      background: var(--ibm-blue-tint);
+      border: 1px solid var(--ibm-blue-border);
+      color: var(--ibm-blue-hover);
     }
 
     .details-grid {
@@ -865,7 +970,7 @@
       gap: 0.65rem;
     }
 
-    .detail-block {
+    .detail-item {
       display: grid;
       gap: 0.18rem;
     }
@@ -873,46 +978,42 @@
     .detail-label {
       font-family: var(--font-mono);
       font-size: 0.7rem;
-      font-weight: 700;
+      font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--ink-dark);
-      opacity: 0.72;
+      color: var(--ink-secondary);
     }
 
     .detail-text {
       margin: 0;
-      font-size: 0.87rem;
-      font-weight: 500;
-      color: var(--ink-dark);
-      line-height: 1.45;
+      font-size: 0.875rem;
+      color: var(--ink-primary);
+      line-height: 1.5;
     }
 
-    .example-formula-box {
-      padding-block: 0.55rem;
+    .example-box {
+      padding-block: 0.58rem;
       padding-inline: 0.85rem;
-      border: 1.5px solid var(--ink-dark);
-      border-radius: var(--radius-control);
-      background: var(--surface-white);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
       font-size: 1.02rem;
-      color: var(--ink-dark);
+      color: var(--ink-primary);
       overflow-x: auto;
     }
 
     .details-hint {
       margin: 0;
       font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--ink-dark);
-      opacity: 0.7;
+      color: var(--ink-secondary);
     }
 
-    /* Recent session history */
+    /* Recent Session History */
     .history-bar {
       display: none;
       gap: 0.5rem;
-      padding-block-start: 0.9rem;
-      border-block-start: 1.5px solid var(--ink-dark);
+      padding-block-start: 0.85rem;
+      border-block-start: 1px solid var(--border-subtle);
     }
 
     .history-bar.show {
@@ -920,11 +1021,12 @@
     }
 
     .history-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--ink-dark);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
+      color: var(--ink-secondary);
     }
 
     .history-chips {
@@ -935,19 +1037,100 @@
 
     .history-chip {
       padding-block: 0.28rem;
-      padding-inline: 0.65rem;
+      padding-inline: 0.6rem;
       font-family: var(--font-mono);
       font-size: 0.78rem;
-      border-radius: var(--radius-pill);
-      background: var(--bg-ivory);
-      color: var(--ink-dark);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      color: var(--ink-primary);
     }
 
     .history-chip:hover:not(:disabled) {
-      background: var(--accent-cyan);
+      background: var(--ibm-blue-tint);
+      border-color: var(--ibm-blue-border);
     }
 
-    /* Copy toast */
+    /* Native Modal Dialog for Model & Pipeline Architecture */
+    dialog.specs-dialog {
+      inline-size: min(92vw, 680px);
+      max-block-size: 86dvb;
+      padding: 0;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      color: var(--ink-primary);
+      box-shadow: 0 20px 48px rgba(22, 22, 22, 0.18);
+    }
+
+    dialog.specs-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.specs-dialog::backdrop {
+      background: rgba(22, 22, 22, 0.45);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .dialog-inner {
+      display: grid;
+      gap: 1.1rem;
+      padding: 1.5rem;
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block-end: 0.85rem;
+      border-block-end: 1px solid var(--border-subtle);
+    }
+
+    .dialog-header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .spec-card {
+      padding: 0.9rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      display: grid;
+      gap: 0.35rem;
+      align-content: start;
+    }
+
+    .spec-card h2 {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ibm-blue-hover);
+    }
+
+    .spec-card p {
+      margin: 0;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      line-height: 1.48;
+    }
+
+    .spec-card code {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-primary);
+    }
+
+    /* Toast */
     .copy-toast {
       position: fixed;
       inset-block-end: 1.25rem;
@@ -957,20 +1140,20 @@
       align-items: center;
       gap: 0.45rem;
       padding-block: 0.55rem;
-      padding-inline: 0.95rem;
-      border-radius: var(--radius-control);
-      background: var(--accent-lime);
-      color: var(--ink-dark);
-      border: 1.5px solid var(--ink-dark);
-      box-shadow: 3px 3px 0 var(--ink-dark);
+      padding-inline: 0.9rem;
+      border-radius: var(--radius-md);
+      background: var(--ink-primary);
+      color: #FFFFFF;
       font-size: 0.84rem;
-      font-weight: 700;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(22, 22, 22, 0.22);
       opacity: 0;
       pointer-events: none;
     }
 
     .copy-toast code {
       font-family: var(--font-mono);
+      color: #78A9FF;
     }
 
     .copy-toast.show {
@@ -982,16 +1165,15 @@
         transform: translateY(8px);
         transition: opacity 160ms ease-out, transform 160ms ease-out;
       }
-
       .copy-toast.show {
         transform: translateY(0);
       }
     }
 
-    @media (max-width: 540px) {
-      body {
-        padding-block: 1rem 1.75rem;
-        padding-inline: 0.75rem;
+    @media (max-width: 560px) {
+      .topbar,
+      .shell {
+        padding-inline: 0.9rem;
       }
 
       .panel {
@@ -1004,47 +1186,34 @@
 
       .winner-card {
         grid-template-columns: 1fr;
-        justify-items: start;
       }
 
       .winner-glyph {
         inline-size: 72px;
         block-size: 72px;
-        font-size: 2.1rem;
-      }
-
-      .winner-body {
-        inline-size: 100%;
-      }
-
-      .runnerup-row {
-        grid-template-columns: 1.8rem 38px minmax(0, 1fr) auto;
-        gap: 0.55rem;
-        padding-inline: 0.6rem;
+        font-size: 2rem;
       }
     }
 
-    @supports not (accent-color: var(--accent-lime)) {
+    @supports not (accent-color: var(--ibm-blue)) {
       input[type="range"] {
         -webkit-appearance: none;
         appearance: none;
         background: transparent;
       }
       input[type="range"]::-webkit-slider-runnable-track {
-        height: 7px;
-        background: linear-gradient(to right, var(--accent-lime) var(--progress, 40%), var(--surface-white) var(--progress, 40%));
-        border: 1.5px solid var(--ink-dark);
+        height: 6px;
+        background: linear-gradient(to right, var(--ibm-blue) var(--progress, 40%), #D0D5DD var(--progress, 40%));
         border-radius: 999px;
       }
       input[type="range"]::-webkit-slider-thumb {
         -webkit-appearance: none;
         appearance: none;
-        height: 18px;
-        width: 18px;
+        height: 16px;
+        width: 16px;
         border-radius: 50%;
-        background: var(--accent-lime);
-        border: 1.5px solid var(--ink-dark);
-        margin-top: -7px;
+        background: var(--ibm-blue);
+        margin-top: -5px;
       }
     }
 
@@ -1052,9 +1221,10 @@
       .panel,
       .winner-card,
       .runnerups-list,
+      .details-card,
       .status-pill,
       button {
-        border: 1.5px solid CanvasText;
+        border: 1px solid CanvasText;
       }
       .bar-fill {
         background: Highlight;
@@ -1063,92 +1233,124 @@
   </style>
 </head>
 <body>
-  <main class="studio-shell">
-    <header class="masthead">
+  <header class="topbar">
+    <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">∑</div>
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4H6l6 8-6 8h12"/></svg>
+        </div>
         <div>
-          <h1>Handwritten Math Symbol Recognizer</h1>
-          <p>SE-ResNet classifier with 5-view Test-Time Augmentation across 369 LaTeX symbols.</p>
+          <h1 class="brand-title">Handwritten Mathematical Symbol Recognizer</h1>
+          <p class="brand-sub">HASYv2 · 369 LaTeX Classes · SE-ResNet + 5-View TTA</p>
         </div>
       </div>
 
-      <div class="status-pill" id="model-status">
-        <span class="status-dot" id="status-dot" aria-hidden="true"></span>
-        <span id="status-text">Checking model...</span>
+      <div class="topbar-actions">
+        <div class="status-pill" id="model-status">
+          <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Checking model...</span>
+        </div>
+        <button type="button" class="btn-ghost" id="open-specs-btn" command="show-modal" commandfor="specs-dialog">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>Model Specs</span>
+        </button>
       </div>
-    </header>
+    </div>
+  </header>
 
+  <main class="shell">
     <section class="workbench">
+      <!-- Left Column: Input Pad -->
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Input Pad</h2>
-          <span class="mode-badge" id="input-mode-badge">Canvas Mode</span>
+          <h2 class="panel-title">Symbol Acquisition Pad</h2>
+          <span class="mode-tag" id="input-mode-badge">Canvas Mode</span>
         </div>
 
         <div class="canvas-stage" id="canvas-frame">
           <div class="canvas-guides" aria-hidden="true"></div>
           <div class="canvas-placeholder" id="canvas-placeholder">
             <div class="canvas-placeholder-inner">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              <span>Draw a symbol here or drop a PNG, JPEG, or WEBP photo</span>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Draw a symbol here, drop a photo (PNG/JPEG/WEBP), or try a sample below</span>
             </div>
           </div>
           <canvas id="draw-canvas" width="320" height="320" aria-label="Math symbol drawing canvas"></canvas>
         </div>
 
-        <div class="controls">
-          <div class="pen-strip">
-            <label class="stroke-control" for="pen-size">
-              <span>Pen size</span>
-              <input id="pen-size" type="range" min="8" max="24" value="14" />
-              <span class="mono-value" id="pen-size-value">14px</span>
-            </label>
-            <div class="pen-dot-wrap" aria-hidden="true">
-              <div class="pen-dot" id="pen-dot"></div>
-            </div>
-          </div>
+        <div class="presets-row" aria-label="Demo sample strokes">
+          <span class="presets-label">Try sample:</span>
+          <button type="button" class="preset-btn" data-sample="sum" title="Draw summation">∑</button>
+          <button type="button" class="preset-btn" data-sample="int" title="Draw integral">∫</button>
+          <button type="button" class="preset-btn" data-sample="alpha" title="Draw alpha">α</button>
+          <button type="button" class="preset-btn" data-sample="div" title="Draw division">÷</button>
+          <button type="button" class="preset-btn" data-sample="nabla" title="Draw nabla">∇</button>
+        </div>
 
-          <div class="actions">
-            <input id="image-upload" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
-            <button type="button" class="btn-upload" id="upload-btn">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-              <span>Add Image</span>
-            </button>
-            <button type="button" class="btn-secondary" id="undo-btn" disabled>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
-              <span>Undo</span>
-            </button>
-            <button type="button" class="btn-secondary" id="clear-btn">Clear</button>
-            <button type="button" class="btn-primary" id="predict-btn" aria-busy="false">
-              <svg class="spinner" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-              <span id="predict-btn-label">Predict</span>
-            </button>
+        <div class="pen-row">
+          <label class="stroke-control" for="pen-size">
+            <span>Pen nib</span>
+            <input id="pen-size" type="range" min="8" max="24" value="14" />
+            <span class="mono-val" id="pen-size-value">14px</span>
+          </label>
+          <div class="pen-dot-box" aria-hidden="true">
+            <div class="pen-dot" id="pen-dot"></div>
           </div>
+        </div>
 
-          <div class="shortcut-row">
-            <span><kbd>Enter</kbd> Predict</span>
-            <span><kbd>Z</kbd> Undo</span>
-            <span><kbd>C</kbd> Clear</span>
-          </div>
+        <div class="actions">
+          <input id="image-upload" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
+          <button type="button" class="btn-secondary" id="upload-btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+            <span>Add Image</span>
+          </button>
+          <button type="button" class="btn-ghost" id="undo-btn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span>Undo</span>
+          </button>
+          <button type="button" class="btn-ghost" id="clear-btn">Clear</button>
+          <button type="button" class="btn-primary" id="predict-btn" aria-busy="false">
+            <svg class="spinner" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+            <span id="predict-btn-label">Predict</span>
+          </button>
+        </div>
+
+        <div class="shortcut-bar">
+          <span><kbd>Enter</kbd> Classify</span>
+          <span><kbd>Z</kbd> Undo stroke</span>
+          <span><kbd>C</kbd> Clear pad</span>
         </div>
       </div>
 
+      <!-- Right Column: Glass-Box Telemetry, Top-3 Results & Significance -->
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Top-3 LaTeX Predictions</h2>
-          <div class="header-meta">
-            <div class="model-preview-wrap" id="model-preview-wrap">
-              <span class="model-preview-label">Model Input</span>
+          <h2 class="panel-title">Classification &amp; Mathematical Context</h2>
+          <span class="mode-tag">Top-3 Ranked</span>
+        </div>
+
+        <!-- Live Preprocessing & Inference Telemetry -->
+        <div class="telemetry-strip">
+          <div class="tensor-preview-group">
+            <div class="tensor-box">
               <img
                 id="model-preview-img"
-                class="model-preview-img"
-                width="36"
-                height="36"
-                alt="Processed 32x32 model input"
+                class="tensor-img"
+                width="44"
+                height="44"
+                alt="Processed 32x32 model input tensor"
               />
+              <span class="tensor-empty">32×32</span>
             </div>
-            <span class="latency-badge" id="latency-badge"></span>
+            <div class="tensor-caption">
+              <strong>Model Input (32×32)</strong>
+              <span>Otsu + Border-Safe + CoM Aligned</span>
+            </div>
+          </div>
+
+          <div class="metrics-pills">
+            <span class="metric-chip" id="tta-chip">5-View TTA</span>
+            <span class="metric-chip" id="latency-badge">— ms</span>
           </div>
         </div>
 
@@ -1156,44 +1358,75 @@
 
         <div id="results-container">
           <div class="empty-state">
-            <p>Draw a symbol on the pad or drop a paper photo, then click <strong>Predict</strong> to inspect the Top-3 LaTeX matches.</p>
+            <p>Draw a symbol, upload a handwritten paper photo, or click a preset sample to inspect the normalized 32×32 tensor and Top-3 LaTeX predictions.</p>
           </div>
         </div>
 
         <section class="details-card" id="symbol-details-card" aria-live="polite">
-          <div class="details-top">
-            <div class="details-title-group">
-              <span class="details-rank-pill rank-1" id="detail-rank">#1</span>
+          <div class="details-header">
+            <div class="details-title-wrap">
+              <span class="details-rank rank-1" id="detail-rank">#1</span>
               <h3 class="details-name" id="detail-name">Symbol Significance &amp; Usage</h3>
             </div>
             <span class="domain-pill" id="detail-domain"></span>
           </div>
 
           <div class="details-grid">
-            <div class="detail-block">
+            <div class="detail-item">
               <span class="detail-label">Significance</span>
               <p class="detail-text" id="detail-significance"></p>
             </div>
-            <div class="detail-block">
+            <div class="detail-item">
               <span class="detail-label">Where It Is Used</span>
               <p class="detail-text" id="detail-usage"></p>
             </div>
-            <div class="detail-block">
+            <div class="detail-item">
               <span class="detail-label">Example Formula</span>
-              <div class="example-formula-box" id="detail-example"></div>
+              <div class="example-box" id="detail-example"></div>
             </div>
           </div>
 
-          <p class="details-hint">Click any prediction (#1, #2, #3) above to compare look-alike meanings.</p>
+          <p class="details-hint">Select #1, #2, or #3 above to compare look-alike symbols (e.g. 0 vs o vs O, or \Sigma vs \sum).</p>
         </section>
 
         <div class="history-bar" id="history-bar">
-          <span class="history-label">Recent Session Matches (click to copy)</span>
+          <span class="history-label">Session History (click to copy LaTeX)</span>
           <div class="history-chips" id="history-chips"></div>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Native Modal Dialog: Architecture & Pipeline Specs -->
+  <dialog class="specs-dialog" id="specs-dialog" closedby="any" aria-labelledby="specs-dialog-title">
+    <div class="dialog-inner">
+      <div class="dialog-header">
+        <h1 id="specs-dialog-title">System Architecture &amp; ML Pipeline</h1>
+        <form method="dialog">
+          <button type="submit" class="btn-ghost" autofocus>Close</button>
+        </form>
+      </div>
+
+      <div class="specs-grid">
+        <article class="spec-card">
+          <h2>1. Backbone Architecture</h2>
+          <p>4-stage <code>SymbolResNet</code> (with Squeeze-and-Excitation channel attention &amp; <code>SiLU</code>) and dual-support for <code>CosineSymbolResNet</code> (<code>scale=24.0</code>) across 369 HASYv2 classes.</p>
+        </article>
+        <article class="spec-card">
+          <h2>2. Border-Safe Preprocessing</h2>
+          <p>Enforces <code>5 MB</code> &amp; <code>16–4096px</code> guardrails, Otsu + Adaptive (<code>31, 28</code>) binarization, <code>connectedComponentsWithStats</code> 2px border removal, <code>24×24</code> stroke normalization, and <code>32×32</code> Center-of-Mass alignment.</p>
+        </article>
+        <article class="spec-card">
+          <h2>3. 5-View Test-Time Augmentation</h2>
+          <p>Evaluates 5 views in one batched CPU pass — original, ±1 px spatial shifts, slight ink thicken, and slight ink thin — averaging softmax probabilities for higher real-world robustness.</p>
+        </article>
+        <article class="spec-card">
+          <h2>4. Look-Alike Disambiguation</h2>
+          <p>Isolated single-glyph classification surfaces Top-3 LaTeX candidates with confidence bars and live Symbol Significance &amp; Usage context to disambiguate pairs like <code>0/o/O</code> and <code>\Sigma/\sum</code>.</p>
+        </article>
+      </div>
+    </div>
+  </dialog>
 
   <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
 
@@ -1214,7 +1447,6 @@
     const resultsContainer = document.getElementById("results-container");
     const feedbackBanner = document.getElementById("feedback-banner");
     const latencyBadge = document.getElementById("latency-badge");
-    const modelPreviewWrap = document.getElementById("model-preview-wrap");
     const modelPreviewImg = document.getElementById("model-preview-img");
     const modelStatusPill = document.getElementById("model-status");
     const statusDot = document.getElementById("status-dot");
@@ -1230,6 +1462,8 @@
     const detailSignificance = document.getElementById("detail-significance");
     const detailUsage = document.getElementById("detail-usage");
     const detailExample = document.getElementById("detail-example");
+    const specsDialog = document.getElementById("specs-dialog");
+    const openSpecsBtn = document.getElementById("open-specs-btn");
 
     let isDrawing = false;
     let lastPoint = null;
@@ -1238,6 +1472,27 @@
     const strokeHistory = [];
     const recentMatches = [];
 
+    /* --- Modal Dialog Progressive Enhancement Fallbacks --- */
+    if (!("commandForElement" in HTMLButtonElement.prototype)) {
+      openSpecsBtn.addEventListener("click", () => {
+        if (!specsDialog.open) specsDialog.showModal();
+      });
+    }
+
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      specsDialog.addEventListener("click", (event) => {
+        if (event.target !== specsDialog) return;
+        const r = specsDialog.getBoundingClientRect();
+        const inside =
+          r.top <= event.clientY &&
+          event.clientY <= r.top + r.height &&
+          r.left <= event.clientX &&
+          event.clientX <= r.left + r.width;
+        if (!inside) specsDialog.close();
+      });
+    }
+
+    /* --- Toast & Mode Helpers --- */
     function showCopyToast(latex) {
       if (toastTimer) clearTimeout(toastTimer);
       const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1365,9 +1620,69 @@
 
     canvas.addEventListener("pointerup", endStroke);
     canvas.addEventListener("pointercancel", endStroke);
-
     penSizeInput.addEventListener("input", updatePenPreview);
 
+    /* --- Demo Sample Stroke Generator (for effortless live presentations) --- */
+    function drawSampleSymbol(kind) {
+      resetCanvas();
+      pushSnapshot();
+      uploadedImageDataUrl = null;
+      setInputMode("canvas");
+      canvasPlaceholder.classList.add("hidden");
+
+      ctx.strokeStyle = "#000000";
+      ctx.fillStyle = "#000000";
+      ctx.lineWidth = 13;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      if (kind === "sum") {
+        ctx.beginPath();
+        ctx.moveTo(235, 85);
+        ctx.lineTo(95, 85);
+        ctx.lineTo(175, 160);
+        ctx.lineTo(95, 235);
+        ctx.lineTo(235, 235);
+        ctx.stroke();
+      } else if (kind === "int") {
+        ctx.beginPath();
+        ctx.moveTo(195, 72);
+        ctx.bezierCurveTo(160, 62, 160, 120, 160, 160);
+        ctx.bezierCurveTo(160, 200, 160, 258, 125, 248);
+        ctx.stroke();
+      } else if (kind === "alpha") {
+        ctx.beginPath();
+        ctx.moveTo(230, 108);
+        ctx.bezierCurveTo(185, 225, 105, 235, 92, 165);
+        ctx.bezierCurveTo(82, 100, 165, 95, 200, 178);
+        ctx.bezierCurveTo(212, 208, 224, 218, 240, 210);
+        ctx.stroke();
+      } else if (kind === "div") {
+        ctx.beginPath();
+        ctx.moveTo(75, 160);
+        ctx.lineTo(245, 160);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(160, 102, 12, 0, Math.PI * 2);
+        ctx.arc(160, 218, 12, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === "nabla") {
+        ctx.beginPath();
+        ctx.moveTo(82, 92);
+        ctx.lineTo(238, 92);
+        ctx.lineTo(160, 235);
+        ctx.closePath();
+        ctx.stroke();
+      }
+
+      predictSymbol();
+    }
+
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => drawSampleSymbol(btn.dataset.sample));
+    });
+
+    /* --- Banners, KaTeX & History --- */
     function createBannerIcon(type) {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("width", "16");
@@ -1464,10 +1779,10 @@
     function updateModelPreview(dataUri) {
       if (dataUri) {
         modelPreviewImg.src = dataUri;
-        modelPreviewWrap.classList.add("show");
+        modelPreviewImg.classList.add("show");
       } else {
         modelPreviewImg.removeAttribute("src");
-        modelPreviewWrap.classList.remove("show");
+        modelPreviewImg.classList.remove("show");
       }
     }
 
@@ -1539,7 +1854,7 @@
         updateSymbolDetails(null, 0, []);
         resultsContainer.innerHTML = `
           <div class="empty-state">
-            <p>No ink detected. Draw a symbol or upload a clear photo and try again.</p>
+            <p>No ink detected. Draw a symbol, try a sample preset, or upload a clear photo.</p>
           </div>
         `;
         return;
@@ -1564,7 +1879,6 @@
       const pendingBars = [];
       const selectableCards = [];
 
-      // Dominant #1 Prediction Card
       const winnerCard = document.createElement("article");
       winnerCard.className = "winner-card is-selected";
       selectableCards.push(winnerCard);
@@ -1577,12 +1891,12 @@
       winnerBody.className = "winner-body";
 
       const winnerTop = document.createElement("div");
-      winnerTop.className = "winner-top-row";
+      winnerTop.className = "winner-top";
       const winnerBadge = document.createElement("span");
       winnerBadge.className = "winner-badge";
       winnerBadge.textContent = "#1 TOP MATCH";
       const winnerConf = document.createElement("span");
-      winnerConf.className = "winner-confidence";
+      winnerConf.className = "winner-conf";
       winnerConf.textContent = `${winner.confidence.toFixed(2)}%`;
       winnerTop.append(winnerBadge, winnerConf);
 
@@ -1594,7 +1908,7 @@
       pendingBars.push({ el: winnerBarFill, width: `${Math.max(2, Math.min(100, winner.confidence))}%` });
 
       const winnerActions = document.createElement("div");
-      winnerActions.className = "winner-action-row";
+      winnerActions.className = "winner-actions";
       const winnerLatex = document.createElement("code");
       winnerLatex.className = "winner-latex";
       winnerLatex.textContent = winner.latex;
@@ -1607,7 +1921,6 @@
       bindPredictionSelection(winnerCard, winner, 0, selectableCards);
       stack.appendChild(winnerCard);
 
-      // Compact Secondary #2 & #3 Runner-Up Ledger
       if (runnerUps.length > 0) {
         const list = document.createElement("ul");
         list.className = "runnerups-list";
@@ -1670,7 +1983,7 @@
     async function predictSymbol() {
       predictBtn.disabled = true;
       predictBtn.setAttribute("aria-busy", "true");
-      predictBtnLabel.textContent = "Predicting...";
+      predictBtnLabel.textContent = "Classifying...";
       showBanner("", "");
 
       try {
@@ -1702,12 +2015,12 @@
       uploadedImageDataUrl = null;
       imageUploadInput.value = "";
       showBanner("", "");
-      latencyBadge.textContent = "";
+      latencyBadge.textContent = "— ms";
       updateModelPreview(null);
       updateSymbolDetails(null, 0, []);
       resultsContainer.innerHTML = `
         <div class="empty-state">
-          <p>Draw a symbol on the pad or drop a paper photo, then click <strong>Predict</strong> to inspect the Top-3 LaTeX matches.</p>
+          <p>Draw a symbol, upload a handwritten paper photo, or click a preset sample to inspect the normalized 32×32 tensor and Top-3 LaTeX predictions.</p>
         </div>
       `;
     });
@@ -1816,6 +2129,7 @@
     predictBtn.addEventListener("click", predictSymbol);
 
     document.addEventListener("keydown", (event) => {
+      if (specsDialog.open) return;
       if (event.key === "Enter" && !predictBtn.disabled) {
         predictSymbol();
       } else if (document.activeElement === document.body) {
@@ -1834,7 +2148,7 @@
         const data = await res.json();
         modelStatusPill.classList.add("ready");
         statusDot.classList.add("ready");
-        statusText.textContent = `Model Ready · ${data.num_classes} classes`;
+        statusText.textContent = `${data.arch} · ${data.num_classes} classes`;
       } catch (_err) {
         modelStatusPill.classList.add("offline");
         statusDot.classList.add("offline");
