@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>Handwritten Math Symbol Recognizer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+  />
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+    crossorigin="anonymous"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+    crossorigin="anonymous"
+  ></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-ivory: #FFFDF2;
+      --primary-cobalt: #274DEA;
+      --accent-lime: #C2FF00;
+      --accent-cyan: #7FDCFC;
+      --accent-pink: #FFB3EA;
+      --surface-white: #FFFFFF;
+      --ink-dark: #14171F;
+
+      --font-display: "Space Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+      --radius-panel: 12px;
+      --radius-control: 8px;
+      --radius-pill: 999px;
+
+      accent-color: var(--accent-lime);
+      scrollbar-color: var(--ink-dark) var(--bg-ivory);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: var(--accent-lime);
+      color: var(--ink-dark);
+    }
+
+    body {
+      margin: 0;
+      min-block-size: 100dvb;
+      font-family: var(--font-display);
+      background-color: var(--bg-ivory);
+      background-image: radial-gradient(rgba(20, 23, 31, 0.14) 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: var(--ink-dark);
+      line-height: 1.5;
+      padding-block: 1.5rem 2.5rem;
+      padding-inline: 1.25rem;
+    }
+
+    .studio-shell {
+      inline-size: min(100%, 1060px);
+      margin-inline: auto;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    /* Open Editorial Masthead (no redundant card box) */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block-end: 1.1rem;
+      border-block-end: 1.5px solid var(--ink-dark);
+    }
+
+    .brand {
+      display: flex;
+      align-items: safe center;
+      gap: 0.9rem;
+    }
+
+    .brand-mark {
+      inline-size: 44px;
+      block-size: 44px;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      display: grid;
+      place-items: center;
+      background: var(--primary-cobalt);
+      color: var(--surface-white);
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .masthead h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--ink-dark);
+    }
+
+    .masthead p {
+      margin: 0.18rem 0 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-dark);
+      opacity: 0.78;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-block: 0.42rem;
+      padding-inline: 0.85rem;
+      border-radius: var(--radius-pill);
+      background: var(--surface-white);
+      border: 1.5px solid var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .status-pill.ready {
+      background: var(--accent-lime);
+    }
+
+    .status-pill.offline {
+      background: var(--accent-pink);
+    }
+
+    .status-dot {
+      inline-size: 9px;
+      block-size: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink-dark);
+      background: var(--surface-white);
+      flex-shrink: 0;
+    }
+
+    .status-dot.ready {
+      background: var(--primary-cobalt);
+    }
+
+    .status-dot.offline {
+      background: var(--ink-dark);
+    }
+
+    /* Two-Panel Studio Workbench */
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .workbench {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .panel {
+      background: var(--surface-white);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-panel);
+      padding: 1.35rem;
+      box-shadow: 3px 3px 0 var(--ink-dark);
+      display: grid;
+      gap: 1.15rem;
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink-dark);
+    }
+
+    .mode-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding-block: 0.2rem;
+      padding-inline: 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+    }
+
+    .mode-badge.photo {
+      background: var(--accent-cyan);
+    }
+
+    /* Single-layer Drawing Canvas Stage (no nested card wrappers) */
+    .canvas-stage {
+      position: relative;
+      inline-size: 100%;
+      max-inline-size: 380px;
+      margin-inline: auto;
+      aspect-ratio: 1 / 1;
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-control);
+      background: var(--surface-white);
+      overflow: hidden;
+      transition: border-color 150ms ease-out, background-color 150ms ease-out;
+    }
+
+    .canvas-stage.drag-over {
+      border-style: dashed;
+      border-width: 2px;
+      border-color: var(--primary-cobalt);
+      background: var(--accent-cyan);
+    }
+
+    .canvas-guides {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(20, 23, 31, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(20, 23, 31, 0.08) 1px, transparent 1px);
+      background-size: 50% 50%;
+      background-position: -1px -1px;
+    }
+
+    .canvas-placeholder {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      text-align: center;
+      pointer-events: none;
+      color: var(--ink-dark);
+      opacity: 0.68;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: opacity 150ms ease-out;
+    }
+
+    .canvas-placeholder.hidden {
+      opacity: 0;
+    }
+
+    .canvas-placeholder-inner {
+      display: grid;
+      justify-items: center;
+      gap: 0.5rem;
+      max-inline-size: 24ch;
+    }
+
+    #draw-canvas {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Streamlined Control Strip */
+    .controls {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .pen-strip {
+      display: flex;
+      align-items: safe center;
+      gap: 0.75rem;
+      padding-block: 0.35rem;
+      border-block: 1px solid rgba(20, 23, 31, 0.16);
+    }
+
+    .stroke-control {
+      display: flex;
+      align-items: safe center;
+      gap: 0.65rem;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      flex: 1;
+    }
+
+    .stroke-control input[type="range"] {
+      flex: 1;
+      min-inline-size: 90px;
+      cursor: pointer;
+    }
+
+    .mono-value {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      min-inline-size: 3.1ch;
+      text-align: end;
+    }
+
+    .pen-dot-wrap {
+      inline-size: 26px;
+      block-size: 26px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .pen-dot {
+      border-radius: 50%;
+      background: var(--ink-dark);
+      inline-size: 14px;
+      block-size: 14px;
+      transition: inline-size 120ms ease-out, block-size 120ms ease-out;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0.6rem;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border-radius: var(--radius-control);
+      border: 1.5px solid var(--ink-dark);
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      padding-block: 0.62rem;
+      padding-inline: 0.85rem;
+      font-weight: 700;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.42rem;
+      transition: background-color 150ms ease-out, color 150ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      button {
+        transition:
+          background-color 150ms ease-out,
+          color 150ms ease-out,
+          transform 90ms ease-out,
+          box-shadow 90ms ease-out;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translate(-1px, -1px);
+        box-shadow: 3px 3px 0 var(--ink-dark);
+      }
+
+      button:active:not(:disabled) {
+        transform: translate(2px, 2px);
+        box-shadow: 0 0 0 var(--ink-dark);
+      }
+    }
+
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2.5px solid var(--primary-cobalt);
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-secondary {
+      background: var(--surface-white);
+      color: var(--ink-dark);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-ivory);
+    }
+
+    .btn-upload {
+      background: var(--accent-cyan);
+      color: var(--ink-dark);
+    }
+
+    .btn-upload:hover:not(:disabled) {
+      background: #67d3fb;
+    }
+
+    .btn-primary {
+      background: var(--primary-cobalt);
+      color: var(--surface-white);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1d3fd1;
+    }
+
+    .spinner {
+      display: none;
+    }
+
+    button[aria-busy="true"] .spinner {
+      display: inline-block;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      button[aria-busy="true"] .spinner {
+        animation: spin 0.75s linear infinite;
+      }
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .shortcut-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding-block: 0.12rem;
+      padding-inline: 0.42rem;
+      border-radius: 5px;
+      background: var(--accent-pink);
+      border: 1.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+    }
+
+    /* Output Header Meta & 32x32 Model Input Thumbnail */
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .latency-badge {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding-block: 0.2rem;
+      padding-inline: 0.55rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .latency-badge:empty {
+      display: none;
+    }
+
+    .model-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 0.45rem;
+      padding-block: 0.15rem;
+      padding-inline: 0.5rem 0.2rem;
+      border-radius: var(--radius-control);
+      background: var(--bg-ivory);
+      border: 1.5px solid var(--ink-dark);
+    }
+
+    .model-preview-wrap.show {
+      display: inline-flex;
+    }
+
+    .model-preview-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-dark);
+    }
+
+    .model-preview-img {
+      display: block;
+      inline-size: 36px;
+      block-size: 36px;
+      image-rendering: pixelated;
+      background: var(--surface-white);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: 4px;
+    }
+
+    /* Notices & Empty State */
+    .banner {
+      padding-block: 0.65rem;
+      padding-inline: 0.9rem;
+      border-radius: var(--radius-control);
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1.5px solid var(--ink-dark);
+      background: var(--accent-pink);
+      color: var(--ink-dark);
+      display: none;
+      align-items: safe center;
+      gap: 0.55rem;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    .banner svg {
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      padding-block: 2.75rem;
+      padding-inline: 1.5rem;
+      text-align: center;
+      color: var(--ink-dark);
+      background: var(--bg-ivory);
+      border-radius: var(--radius-control);
+      border: 1.5px dashed var(--ink-dark);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      margin: 0 auto;
+      max-inline-size: 36ch;
+    }
+
+    /* Dominant #1 Winner Showcase + Compact #2/#3 Runner-Up Ledger */
+    .predictions-stack {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .winner-card {
+      display: grid;
+      grid-template-columns: 92px minmax(0, 1fr);
+      gap: 1rem;
+      padding: 1.05rem;
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-panel);
+      background: var(--bg-ivory);
+      box-shadow: 2px 2px 0 var(--ink-dark);
+      align-items: center;
+      cursor: pointer;
+      transition: outline-color 140ms ease-out;
+    }
+
+    .winner-card.is-selected,
+    .runnerup-row.is-selected {
+      outline: 2.5px solid var(--primary-cobalt);
+      outline-offset: -2.5px;
+    }
+
+    .winner-glyph {
+      inline-size: 92px;
+      block-size: 92px;
+      display: grid;
+      place-items: center;
+      background: var(--surface-white);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-control);
+      font-size: 2.6rem;
+      color: var(--ink-dark);
+      overflow: hidden;
+    }
+
+    .winner-body {
+      min-inline-size: 0;
+      display: grid;
+      gap: 0.55rem;
+    }
+
+    .winner-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .winner-badge {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding-block: 0.18rem;
+      padding-inline: 0.55rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-lime);
+      border: 1.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+    }
+
+    .winner-confidence {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-dark);
+    }
+
+    .winner-action-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.6rem;
+    }
+
+    .winner-latex {
+      font-family: var(--font-mono);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .runnerups-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-control);
+      background: var(--surface-white);
+      overflow: hidden;
+    }
+
+    .runnerup-row {
+      display: grid;
+      grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 0.75rem;
+      padding-block: 0.65rem;
+      padding-inline: 0.8rem;
+      cursor: pointer;
+      transition: background-color 140ms ease-out;
+    }
+
+    .runnerup-row:hover {
+      background: var(--bg-ivory);
+    }
+
+    .runnerup-row + .runnerup-row {
+      border-block-start: 1.5px solid var(--ink-dark);
+    }
+
+    .runnerup-rank {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      text-align: center;
+    }
+
+    .runnerup-glyph {
+      inline-size: 44px;
+      block-size: 42px;
+      display: grid;
+      place-items: center;
+      background: var(--bg-ivory);
+      border: 1px solid rgba(20, 23, 31, 0.25);
+      border-radius: 6px;
+      font-size: 1.25rem;
+      color: var(--ink-dark);
+      overflow: hidden;
+    }
+
+    .runnerup-meta {
+      min-inline-size: 0;
+      display: grid;
+      gap: 0.3rem;
+    }
+
+    .runnerup-top {
+      display: flex;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .runnerup-latex {
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .runnerup-conf {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-dark);
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      inline-size: 100%;
+      block-size: 9px;
+      background: var(--accent-cyan);
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .runnerup-row .bar-track {
+      block-size: 6px;
+      border-width: 1px;
+    }
+
+    .bar-fill {
+      inline-size: 0%;
+      block-size: 100%;
+      background: var(--primary-cobalt);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bar-fill {
+        transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+    }
+
+    .copy-btn {
+      padding-block: 0.42rem;
+      padding-inline: 0.78rem;
+      font-size: 0.8rem;
+      background: var(--surface-white);
+      color: var(--ink-dark);
+      min-inline-size: 5rem;
+    }
+
+    .winner-card .copy-btn {
+      background: var(--primary-cobalt);
+      color: var(--surface-white);
+      padding-block: 0.48rem;
+      padding-inline: 0.9rem;
+    }
+
+    .winner-card .copy-btn:hover:not(:disabled) {
+      background: #1d3fd1;
+    }
+
+    .runnerup-row .copy-btn:hover:not(:disabled) {
+      background: var(--accent-cyan);
+    }
+
+    .copy-btn.copied,
+    .winner-card .copy-btn.copied {
+      background: var(--accent-lime);
+      color: var(--ink-dark);
+    }
+
+    /* Symbol Significance & Usage Card */
+    .details-card {
+      display: none;
+      gap: 0.85rem;
+      padding: 1.05rem;
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-control);
+      background: var(--bg-ivory);
+    }
+
+    .details-card.show {
+      display: grid;
+    }
+
+    .details-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-block-end: 0.65rem;
+      border-block-end: 1px solid rgba(20, 23, 31, 0.16);
+    }
+
+    .details-title-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      gap: 0.5rem;
+    }
+
+    .details-rank-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding-block: 0.14rem;
+      padding-inline: 0.48rem;
+      border-radius: var(--radius-pill);
+      background: var(--surface-white);
+      border: 1.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+    }
+
+    .details-rank-pill.rank-1 {
+      background: var(--accent-lime);
+    }
+
+    .details-name {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+    }
+
+    .domain-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding-block: 0.2rem;
+      padding-inline: 0.58rem;
+      border-radius: var(--radius-pill);
+      background: var(--accent-cyan);
+      border: 1.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+    }
+
+    .details-grid {
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .detail-block {
+      display: grid;
+      gap: 0.18rem;
+    }
+
+    .detail-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-dark);
+      opacity: 0.72;
+    }
+
+    .detail-text {
+      margin: 0;
+      font-size: 0.87rem;
+      font-weight: 500;
+      color: var(--ink-dark);
+      line-height: 1.45;
+    }
+
+    .example-formula-box {
+      padding-block: 0.55rem;
+      padding-inline: 0.85rem;
+      border: 1.5px solid var(--ink-dark);
+      border-radius: var(--radius-control);
+      background: var(--surface-white);
+      font-size: 1.02rem;
+      color: var(--ink-dark);
+      overflow-x: auto;
+    }
+
+    .details-hint {
+      margin: 0;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      opacity: 0.7;
+    }
+
+    /* Recent session history */
+    .history-bar {
+      display: none;
+      gap: 0.5rem;
+      padding-block-start: 0.9rem;
+      border-block-start: 1.5px solid var(--ink-dark);
+    }
+
+    .history-bar.show {
+      display: grid;
+    }
+
+    .history-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .history-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .history-chip {
+      padding-block: 0.28rem;
+      padding-inline: 0.65rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      border-radius: var(--radius-pill);
+      background: var(--bg-ivory);
+      color: var(--ink-dark);
+    }
+
+    .history-chip:hover:not(:disabled) {
+      background: var(--accent-cyan);
+    }
+
+    /* Copy toast */
+    .copy-toast {
+      position: fixed;
+      inset-block-end: 1.25rem;
+      inset-inline-end: 1.25rem;
+      z-index: 40;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding-block: 0.55rem;
+      padding-inline: 0.95rem;
+      border-radius: var(--radius-control);
+      background: var(--accent-lime);
+      color: var(--ink-dark);
+      border: 1.5px solid var(--ink-dark);
+      box-shadow: 3px 3px 0 var(--ink-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .copy-toast code {
+      font-family: var(--font-mono);
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .copy-toast {
+        transform: translateY(8px);
+        transition: opacity 160ms ease-out, transform 160ms ease-out;
+      }
+
+      .copy-toast.show {
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 540px) {
+      body {
+        padding-block: 1rem 1.75rem;
+        padding-inline: 0.75rem;
+      }
+
+      .panel {
+        padding: 1rem;
+      }
+
+      .actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .winner-card {
+        grid-template-columns: 1fr;
+        justify-items: start;
+      }
+
+      .winner-glyph {
+        inline-size: 72px;
+        block-size: 72px;
+        font-size: 2.1rem;
+      }
+
+      .winner-body {
+        inline-size: 100%;
+      }
+
+      .runnerup-row {
+        grid-template-columns: 1.8rem 38px minmax(0, 1fr) auto;
+        gap: 0.55rem;
+        padding-inline: 0.6rem;
+      }
+    }
+
+    @supports not (accent-color: var(--accent-lime)) {
+      input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        background: transparent;
+      }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 7px;
+        background: linear-gradient(to right, var(--accent-lime) var(--progress, 40%), var(--surface-white) var(--progress, 40%));
+        border: 1.5px solid var(--ink-dark);
+        border-radius: 999px;
+      }
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        height: 18px;
+        width: 18px;
+        border-radius: 50%;
+        background: var(--accent-lime);
+        border: 1.5px solid var(--ink-dark);
+        margin-top: -7px;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .panel,
+      .winner-card,
+      .runnerups-list,
+      .status-pill,
+      button {
+        border: 1.5px solid CanvasText;
+      }
+      .bar-fill {
+        background: Highlight;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="studio-shell">
+    <header class="masthead">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">∑</div>
+        <div>
+          <h1>Handwritten Math Symbol Recognizer</h1>
+          <p>SE-ResNet classifier with 5-view Test-Time Augmentation across 369 LaTeX symbols.</p>
+        </div>
+      </div>
+
+      <div class="status-pill" id="model-status">
+        <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Checking model...</span>
+      </div>
+    </header>
+
+    <section class="workbench">
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Input Pad</h2>
+          <span class="mode-badge" id="input-mode-badge">Canvas Mode</span>
+        </div>
+
+        <div class="canvas-stage" id="canvas-frame">
+          <div class="canvas-guides" aria-hidden="true"></div>
+          <div class="canvas-placeholder" id="canvas-placeholder">
+            <div class="canvas-placeholder-inner">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>Draw a symbol here or drop a PNG, JPEG, or WEBP photo</span>
+            </div>
+          </div>
+          <canvas id="draw-canvas" width="320" height="320" aria-label="Math symbol drawing canvas"></canvas>
+        </div>
+
+        <div class="controls">
+          <div class="pen-strip">
+            <label class="stroke-control" for="pen-size">
+              <span>Pen size</span>
+              <input id="pen-size" type="range" min="8" max="24" value="14" />
+              <span class="mono-value" id="pen-size-value">14px</span>
+            </label>
+            <div class="pen-dot-wrap" aria-hidden="true">
+              <div class="pen-dot" id="pen-dot"></div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <input id="image-upload" type="file" accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" hidden />
+            <button type="button" class="btn-upload" id="upload-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+              <span>Add Image</span>
+            </button>
+            <button type="button" class="btn-secondary" id="undo-btn" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+              <span>Undo</span>
+            </button>
+            <button type="button" class="btn-secondary" id="clear-btn">Clear</button>
+            <button type="button" class="btn-primary" id="predict-btn" aria-busy="false">
+              <svg class="spinner" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+              <span id="predict-btn-label">Predict</span>
+            </button>
+          </div>
+
+          <div class="shortcut-row">
+            <span><kbd>Enter</kbd> Predict</span>
+            <span><kbd>Z</kbd> Undo</span>
+            <span><kbd>C</kbd> Clear</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Top-3 LaTeX Predictions</h2>
+          <div class="header-meta">
+            <div class="model-preview-wrap" id="model-preview-wrap">
+              <span class="model-preview-label">Model Input</span>
+              <img
+                id="model-preview-img"
+                class="model-preview-img"
+                width="36"
+                height="36"
+                alt="Processed 32x32 model input"
+              />
+            </div>
+            <span class="latency-badge" id="latency-badge"></span>
+          </div>
+        </div>
+
+        <div class="banner" id="feedback-banner" role="status"></div>
+
+        <div id="results-container">
+          <div class="empty-state">
+            <p>Draw a symbol on the pad or drop a paper photo, then click <strong>Predict</strong> to inspect the Top-3 LaTeX matches.</p>
+          </div>
+        </div>
+
+        <section class="details-card" id="symbol-details-card" aria-live="polite">
+          <div class="details-top">
+            <div class="details-title-group">
+              <span class="details-rank-pill rank-1" id="detail-rank">#1</span>
+              <h3 class="details-name" id="detail-name">Symbol Significance &amp; Usage</h3>
+            </div>
+            <span class="domain-pill" id="detail-domain"></span>
+          </div>
+
+          <div class="details-grid">
+            <div class="detail-block">
+              <span class="detail-label">Significance</span>
+              <p class="detail-text" id="detail-significance"></p>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Where It Is Used</span>
+              <p class="detail-text" id="detail-usage"></p>
+            </div>
+            <div class="detail-block">
+              <span class="detail-label">Example Formula</span>
+              <div class="example-formula-box" id="detail-example"></div>
+            </div>
+          </div>
+
+          <p class="details-hint">Click any prediction (#1, #2, #3) above to compare look-alike meanings.</p>
+        </section>
+
+        <div class="history-bar" id="history-bar">
+          <span class="history-label">Recent Session Matches (click to copy)</span>
+          <div class="history-chips" id="history-chips"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const canvas = document.getElementById("draw-canvas");
+    const canvasFrame = document.getElementById("canvas-frame");
+    const canvasPlaceholder = document.getElementById("canvas-placeholder");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const penSizeInput = document.getElementById("pen-size");
+    const penSizeValue = document.getElementById("pen-size-value");
+    const penDot = document.getElementById("pen-dot");
+    const imageUploadInput = document.getElementById("image-upload");
+    const uploadBtn = document.getElementById("upload-btn");
+    const undoBtn = document.getElementById("undo-btn");
+    const clearBtn = document.getElementById("clear-btn");
+    const predictBtn = document.getElementById("predict-btn");
+    const predictBtnLabel = document.getElementById("predict-btn-label");
+    const resultsContainer = document.getElementById("results-container");
+    const feedbackBanner = document.getElementById("feedback-banner");
+    const latencyBadge = document.getElementById("latency-badge");
+    const modelPreviewWrap = document.getElementById("model-preview-wrap");
+    const modelPreviewImg = document.getElementById("model-preview-img");
+    const modelStatusPill = document.getElementById("model-status");
+    const statusDot = document.getElementById("status-dot");
+    const statusText = document.getElementById("status-text");
+    const inputModeBadge = document.getElementById("input-mode-badge");
+    const historyBar = document.getElementById("history-bar");
+    const historyChips = document.getElementById("history-chips");
+    const copyToast = document.getElementById("copy-toast");
+    const symbolDetailsCard = document.getElementById("symbol-details-card");
+    const detailRank = document.getElementById("detail-rank");
+    const detailName = document.getElementById("detail-name");
+    const detailDomain = document.getElementById("detail-domain");
+    const detailSignificance = document.getElementById("detail-significance");
+    const detailUsage = document.getElementById("detail-usage");
+    const detailExample = document.getElementById("detail-example");
+
+    let isDrawing = false;
+    let lastPoint = null;
+    let uploadedImageDataUrl = null;
+    let toastTimer = null;
+    const strokeHistory = [];
+    const recentMatches = [];
+
+    function showCopyToast(latex) {
+      if (toastTimer) clearTimeout(toastTimer);
+      const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      checkSvg.setAttribute("width", "15");
+      checkSvg.setAttribute("height", "15");
+      checkSvg.setAttribute("viewBox", "0 0 24 24");
+      checkSvg.setAttribute("fill", "none");
+      checkSvg.setAttribute("stroke", "currentColor");
+      checkSvg.setAttribute("stroke-width", "2.5");
+      checkSvg.setAttribute("stroke-linecap", "round");
+      checkSvg.setAttribute("stroke-linejoin", "round");
+      checkSvg.setAttribute("aria-hidden", "true");
+      const poly = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+      poly.setAttribute("points", "20 6 9 17 4 12");
+      checkSvg.appendChild(poly);
+
+      const textSpan = document.createElement("span");
+      textSpan.textContent = "Copied ";
+      const code = document.createElement("code");
+      code.textContent = latex;
+      copyToast.replaceChildren(checkSvg, textSpan, code);
+      copyToast.classList.add("show");
+      toastTimer = setTimeout(() => {
+        copyToast.classList.remove("show");
+      }, 1700);
+    }
+
+    function setInputMode(mode) {
+      if (mode === "photo") {
+        inputModeBadge.textContent = "Photo Mode";
+        inputModeBadge.classList.add("photo");
+      } else {
+        inputModeBadge.textContent = "Canvas Mode";
+        inputModeBadge.classList.remove("photo");
+      }
+    }
+
+    function updatePenPreview() {
+      const size = Number(penSizeInput.value);
+      penSizeValue.textContent = `${size}px`;
+      const previewSize = Math.max(6, Math.min(20, Math.round(size * 0.85)));
+      penDot.style.inlineSize = `${previewSize}px`;
+      penDot.style.blockSize = `${previewSize}px`;
+      if (!CSS.supports("accent-color", "auto")) {
+        const pct = ((size - 8) / (24 - 8)) * 100;
+        penSizeInput.style.setProperty("--progress", `${pct}%`);
+      }
+    }
+
+    function resetCanvas() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      strokeHistory.length = 0;
+      undoBtn.disabled = true;
+      canvasPlaceholder.classList.remove("hidden");
+      setInputMode("canvas");
+    }
+
+    function pushSnapshot() {
+      if (strokeHistory.length >= 25) strokeHistory.shift();
+      strokeHistory.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      undoBtn.disabled = false;
+    }
+
+    function undoStroke() {
+      if (strokeHistory.length === 0) return;
+      const previous = strokeHistory.pop();
+      ctx.putImageData(previous, 0, 0);
+      uploadedImageDataUrl = null;
+      setInputMode("canvas");
+      if (strokeHistory.length === 0) {
+        undoBtn.disabled = true;
+        canvasPlaceholder.classList.remove("hidden");
+      }
+    }
+
+    function getCanvasPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY,
+      };
+    }
+
+    function drawSegment(from, to) {
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = Number(penSizeInput.value);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.lineTo(to.x, to.y);
+      ctx.stroke();
+    }
+
+    canvas.addEventListener("pointerdown", (event) => {
+      event.preventDefault();
+      canvas.setPointerCapture(event.pointerId);
+      pushSnapshot();
+      uploadedImageDataUrl = null;
+      setInputMode("canvas");
+      canvasPlaceholder.classList.add("hidden");
+      isDrawing = true;
+      lastPoint = getCanvasPoint(event);
+      drawSegment(lastPoint, { x: lastPoint.x + 0.01, y: lastPoint.y + 0.01 });
+    });
+
+    canvas.addEventListener("pointermove", (event) => {
+      if (!isDrawing) return;
+      const point = getCanvasPoint(event);
+      drawSegment(lastPoint, point);
+      lastPoint = point;
+    });
+
+    function endStroke(event) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      lastPoint = null;
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    canvas.addEventListener("pointerup", endStroke);
+    canvas.addEventListener("pointercancel", endStroke);
+
+    penSizeInput.addEventListener("input", updatePenPreview);
+
+    function createBannerIcon(type) {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("width", "16");
+      svg.setAttribute("height", "16");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.2");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+
+      if (type === "error") {
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute("cx", "12");
+        circle.setAttribute("cy", "12");
+        circle.setAttribute("r", "10");
+        const l1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l1.setAttribute("x1", "15"); l1.setAttribute("y1", "9"); l1.setAttribute("x2", "9"); l1.setAttribute("y2", "15");
+        const l2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l2.setAttribute("x1", "9"); l2.setAttribute("y1", "9"); l2.setAttribute("x2", "15"); l2.setAttribute("y2", "15");
+        svg.append(circle, l1, l2);
+      } else {
+        const tri = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        tri.setAttribute("d", "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z");
+        const l1 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l1.setAttribute("x1", "12"); l1.setAttribute("y1", "9"); l1.setAttribute("x2", "12"); l1.setAttribute("y2", "13");
+        const l2 = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        l2.setAttribute("x1", "12"); l2.setAttribute("y1", "17"); l2.setAttribute("x2", "12.01"); l2.setAttribute("y2", "17");
+        svg.append(tri, l1, l2);
+      }
+      return svg;
+    }
+
+    function showBanner(type, text) {
+      if (!text) {
+        feedbackBanner.className = "banner";
+        feedbackBanner.replaceChildren();
+        return;
+      }
+      feedbackBanner.className = `banner show ${type}`;
+      const msgSpan = document.createElement("span");
+      msgSpan.textContent = text;
+      feedbackBanner.replaceChildren(createBannerIcon(type), msgSpan);
+    }
+
+    function renderLatexSymbol(targetEl, latex) {
+      if (window.katex && typeof window.katex.render === "function") {
+        try {
+          window.katex.render(latex, targetEl, {
+            throwOnError: false,
+            displayMode: false,
+          });
+          return;
+        } catch (_err) {}
+      }
+      targetEl.textContent = latex;
+    }
+
+    function addToHistory(latex) {
+      if (!latex || recentMatches[0] === latex) return;
+      const existing = recentMatches.indexOf(latex);
+      if (existing !== -1) recentMatches.splice(existing, 1);
+      recentMatches.unshift(latex);
+      if (recentMatches.length > 6) recentMatches.pop();
+
+      historyBar.classList.add("show");
+      historyChips.replaceChildren(
+        ...recentMatches.map((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "history-chip";
+          btn.title = `Copy ${item}`;
+          const preview = document.createElement("span");
+          renderLatexSymbol(preview, item);
+          const label = document.createElement("code");
+          label.textContent = item;
+          btn.append(preview, label);
+          btn.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(item);
+              showCopyToast(item);
+              label.textContent = "Copied!";
+              setTimeout(() => {
+                label.textContent = item;
+              }, 1100);
+            } catch (_err) {}
+          });
+          return btn;
+        })
+      );
+    }
+
+    function updateModelPreview(dataUri) {
+      if (dataUri) {
+        modelPreviewImg.src = dataUri;
+        modelPreviewWrap.classList.add("show");
+      } else {
+        modelPreviewImg.removeAttribute("src");
+        modelPreviewWrap.classList.remove("show");
+      }
+    }
+
+    function createCopyButton(latex, labelText) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "copy-btn";
+      btn.textContent = labelText;
+      btn.addEventListener("click", async (event) => {
+        event.stopPropagation();
+        try {
+          await navigator.clipboard.writeText(latex);
+          showCopyToast(latex);
+          btn.textContent = "Copied!";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = labelText;
+            btn.classList.remove("copied");
+          }, 1400);
+        } catch (_err) {
+          btn.textContent = "Failed";
+        }
+      });
+      return btn;
+    }
+
+    function updateSymbolDetails(item, rankIdx, selectableCards) {
+      if (!item || !item.details) {
+        symbolDetailsCard.classList.remove("show");
+        return;
+      }
+
+      detailRank.textContent = `#${rankIdx + 1}`;
+      detailRank.classList.toggle("rank-1", rankIdx === 0);
+      detailName.textContent = item.details.name;
+      detailDomain.textContent = item.details.domain;
+      detailSignificance.textContent = item.details.significance;
+      detailUsage.textContent = item.details.usage;
+      detailExample.title = item.details.example;
+      renderLatexSymbol(detailExample, item.details.example);
+      symbolDetailsCard.classList.add("show");
+
+      selectableCards.forEach((el, idx) => {
+        const selected = idx === rankIdx;
+        el.classList.toggle("is-selected", selected);
+        el.setAttribute("aria-pressed", String(selected));
+      });
+    }
+
+    function bindPredictionSelection(el, item, rankIdx, selectableCards) {
+      el.tabIndex = 0;
+      el.setAttribute("role", "button");
+      el.setAttribute("aria-pressed", String(rankIdx === 0));
+      el.addEventListener("click", () => updateSymbolDetails(item, rankIdx, selectableCards));
+      el.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          updateSymbolDetails(item, rankIdx, selectableCards);
+        }
+      });
+    }
+
+    function renderPredictions(data) {
+      latencyBadge.textContent = `${data.inference_time_ms.toFixed(1)} ms`;
+      updateModelPreview(data.processed_preview);
+
+      if (data.is_blank) {
+        showBanner("warn", data.message || "Canvas is blank. Draw a symbol first.");
+        updateSymbolDetails(null, 0, []);
+        resultsContainer.innerHTML = `
+          <div class="empty-state">
+            <p>No ink detected. Draw a symbol or upload a clear photo and try again.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (data.low_confidence && data.message) {
+        showBanner("warn", data.message);
+      } else {
+        showBanner("", "");
+      }
+
+      if (data.predictions.length === 0) {
+        updateSymbolDetails(null, 0, []);
+        return;
+      }
+
+      const [winner, ...runnerUps] = data.predictions;
+      addToHistory(winner.latex);
+
+      const stack = document.createElement("div");
+      stack.className = "predictions-stack";
+      const pendingBars = [];
+      const selectableCards = [];
+
+      // Dominant #1 Prediction Card
+      const winnerCard = document.createElement("article");
+      winnerCard.className = "winner-card is-selected";
+      selectableCards.push(winnerCard);
+
+      const winnerGlyph = document.createElement("div");
+      winnerGlyph.className = "winner-glyph";
+      renderLatexSymbol(winnerGlyph, winner.latex);
+
+      const winnerBody = document.createElement("div");
+      winnerBody.className = "winner-body";
+
+      const winnerTop = document.createElement("div");
+      winnerTop.className = "winner-top-row";
+      const winnerBadge = document.createElement("span");
+      winnerBadge.className = "winner-badge";
+      winnerBadge.textContent = "#1 TOP MATCH";
+      const winnerConf = document.createElement("span");
+      winnerConf.className = "winner-confidence";
+      winnerConf.textContent = `${winner.confidence.toFixed(2)}%`;
+      winnerTop.append(winnerBadge, winnerConf);
+
+      const winnerBarTrack = document.createElement("div");
+      winnerBarTrack.className = "bar-track";
+      const winnerBarFill = document.createElement("div");
+      winnerBarFill.className = "bar-fill";
+      winnerBarTrack.appendChild(winnerBarFill);
+      pendingBars.push({ el: winnerBarFill, width: `${Math.max(2, Math.min(100, winner.confidence))}%` });
+
+      const winnerActions = document.createElement("div");
+      winnerActions.className = "winner-action-row";
+      const winnerLatex = document.createElement("code");
+      winnerLatex.className = "winner-latex";
+      winnerLatex.textContent = winner.latex;
+      winnerLatex.title = winner.latex;
+      const winnerCopy = createCopyButton(winner.latex, "Copy LaTeX");
+      winnerActions.append(winnerLatex, winnerCopy);
+
+      winnerBody.append(winnerTop, winnerBarTrack, winnerActions);
+      winnerCard.append(winnerGlyph, winnerBody);
+      bindPredictionSelection(winnerCard, winner, 0, selectableCards);
+      stack.appendChild(winnerCard);
+
+      // Compact Secondary #2 & #3 Runner-Up Ledger
+      if (runnerUps.length > 0) {
+        const list = document.createElement("ul");
+        list.className = "runnerups-list";
+
+        runnerUps.forEach((item, idx) => {
+          const rankIdx = idx + 1;
+          const li = document.createElement("li");
+          li.className = "runnerup-row";
+          selectableCards.push(li);
+
+          const rank = document.createElement("span");
+          rank.className = "runnerup-rank";
+          rank.textContent = `#${rankIdx + 1}`;
+
+          const glyph = document.createElement("div");
+          glyph.className = "runnerup-glyph";
+          renderLatexSymbol(glyph, item.latex);
+
+          const meta = document.createElement("div");
+          meta.className = "runnerup-meta";
+
+          const top = document.createElement("div");
+          top.className = "runnerup-top";
+          const code = document.createElement("code");
+          code.className = "runnerup-latex";
+          code.textContent = item.latex;
+          code.title = item.latex;
+          const conf = document.createElement("span");
+          conf.className = "runnerup-conf";
+          conf.textContent = `${item.confidence.toFixed(2)}%`;
+          top.append(code, conf);
+
+          const track = document.createElement("div");
+          track.className = "bar-track";
+          const fill = document.createElement("div");
+          fill.className = "bar-fill";
+          track.appendChild(fill);
+          pendingBars.push({ el: fill, width: `${Math.max(2, Math.min(100, item.confidence))}%` });
+
+          meta.append(top, track);
+
+          const copyBtn = createCopyButton(item.latex, "Copy");
+          li.append(rank, glyph, meta, copyBtn);
+          bindPredictionSelection(li, item, rankIdx, selectableCards);
+          list.appendChild(li);
+        });
+
+        stack.appendChild(list);
+      }
+
+      resultsContainer.replaceChildren(stack);
+      updateSymbolDetails(winner, 0, selectableCards);
+      requestAnimationFrame(() => {
+        pendingBars.forEach(({ el, width }) => {
+          el.style.inlineSize = width;
+        });
+      });
+    }
+
+    async function predictSymbol() {
+      predictBtn.disabled = true;
+      predictBtn.setAttribute("aria-busy", "true");
+      predictBtnLabel.textContent = "Predicting...";
+      showBanner("", "");
+
+      try {
+        const dataUrl = uploadedImageDataUrl || canvas.toDataURL("image/png");
+        const response = await fetch("/api/v1/predict", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ image: dataUrl, top_k: 3 }),
+        });
+
+        const payload = await response.json();
+        if (!response.ok) {
+          throw new Error(payload.detail || "Prediction request failed.");
+        }
+        renderPredictions(payload);
+      } catch (err) {
+        showBanner("error", err.message || "Unable to reach inference server.");
+      } finally {
+        predictBtn.disabled = false;
+        predictBtn.setAttribute("aria-busy", "false");
+        predictBtnLabel.textContent = "Predict";
+      }
+    }
+
+    undoBtn.addEventListener("click", undoStroke);
+
+    clearBtn.addEventListener("click", () => {
+      resetCanvas();
+      uploadedImageDataUrl = null;
+      imageUploadInput.value = "";
+      showBanner("", "");
+      latencyBadge.textContent = "";
+      updateModelPreview(null);
+      updateSymbolDetails(null, 0, []);
+      resultsContainer.innerHTML = `
+        <div class="empty-state">
+          <p>Draw a symbol on the pad or drop a paper photo, then click <strong>Predict</strong> to inspect the Top-3 LaTeX matches.</p>
+        </div>
+      `;
+    });
+
+    const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+    const MIN_IMAGE_DIM = 16;
+    const MAX_IMAGE_DIM = 4096;
+    const ALLOWED_MIME_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+    const ALLOWED_EXTENSIONS = /\.(png|jpe?g|webp)$/i;
+
+    function loadImageFile(file) {
+      if (!file) return;
+
+      const hasValidMime = ALLOWED_MIME_TYPES.has(file.type);
+      const hasValidExt = ALLOWED_EXTENSIONS.test(file.name || "");
+      if (!hasValidMime && !(file.type === "" && hasValidExt)) {
+        showBanner("error", "Unsupported file format. Please upload a PNG, JPEG, or WEBP image.");
+        imageUploadInput.value = "";
+        return;
+      }
+
+      if (file.size > MAX_UPLOAD_BYTES) {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        showBanner("error", `Image is too large (${sizeMb} MB). Maximum allowed size is 5 MB.`);
+        imageUploadInput.value = "";
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = reader.result;
+        const img = new Image();
+        img.onload = () => {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (w < MIN_IMAGE_DIM || h < MIN_IMAGE_DIM) {
+            showBanner(
+              "error",
+              `Image resolution (${w}x${h}) is too small. Minimum allowed size is ${MIN_IMAGE_DIM}x${MIN_IMAGE_DIM} pixels.`
+            );
+            imageUploadInput.value = "";
+            return;
+          }
+          if (w > MAX_IMAGE_DIM || h > MAX_IMAGE_DIM) {
+            showBanner(
+              "error",
+              `Image resolution (${w}x${h}) exceeds the maximum allowed ${MAX_IMAGE_DIM}x${MAX_IMAGE_DIM} pixels.`
+            );
+            imageUploadInput.value = "";
+            return;
+          }
+
+          resetCanvas();
+          pushSnapshot();
+          const margin = 16;
+          const maxSide = canvas.width - margin * 2;
+          const scale = Math.min(maxSide / img.width, maxSide / img.height);
+          const drawW = img.width * scale;
+          const drawH = img.height * scale;
+          const offsetX = (canvas.width - drawW) / 2;
+          const offsetY = (canvas.height - drawH) / 2;
+
+          ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+          canvasPlaceholder.classList.add("hidden");
+          uploadedImageDataUrl = typeof dataUrl === "string" ? dataUrl : null;
+          setInputMode("photo");
+          predictSymbol();
+        };
+        img.onerror = () => {
+          uploadedImageDataUrl = null;
+          showBanner("error", "Could not decode the selected file as a valid PNG, JPEG, or WEBP image.");
+        };
+        img.src = dataUrl;
+      };
+      reader.onerror = () => {
+        showBanner("error", "Could not read the selected image file.");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    uploadBtn.addEventListener("click", () => {
+      imageUploadInput.click();
+    });
+
+    imageUploadInput.addEventListener("change", (event) => {
+      const file = event.target.files?.[0];
+      if (file) loadImageFile(file);
+    });
+
+    canvasFrame.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      canvasFrame.classList.add("drag-over");
+    });
+
+    canvasFrame.addEventListener("dragleave", () => {
+      canvasFrame.classList.remove("drag-over");
+    });
+
+    canvasFrame.addEventListener("drop", (event) => {
+      event.preventDefault();
+      canvasFrame.classList.remove("drag-over");
+      const file = event.dataTransfer?.files?.[0];
+      if (file) loadImageFile(file);
+    });
+
+    predictBtn.addEventListener("click", predictSymbol);
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !predictBtn.disabled) {
+        predictSymbol();
+      } else if (document.activeElement === document.body) {
+        if (event.key.toLowerCase() === "c") {
+          clearBtn.click();
+        } else if (event.key.toLowerCase() === "z") {
+          undoStroke();
+        }
+      }
+    });
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/v1/health");
+        if (!res.ok) throw new Error("Unhealthy");
+        const data = await res.json();
+        modelStatusPill.classList.add("ready");
+        statusDot.classList.add("ready");
+        statusText.textContent = `Model Ready · ${data.num_classes} classes`;
+      } catch (_err) {
+        modelStatusPill.classList.add("offline");
+        statusDot.classList.add("offline");
+        statusText.textContent = "Server offline";
+      }
+    }
+
+    resetCanvas();
+    updatePenPreview();
+    checkHealth();
+  </script>
+</body>
+</html>
