@@ -24,20 +24,22 @@
   <style>
     :root {
       color-scheme: light;
-      --bg-canvas: #F4F4F4;
+      --bg-canvas: #F3F6FB;
       --surface: #FFFFFF;
-      --surface-subtle: #F8F9FA;
-      --surface-hover: #EDF0F5;
-      --border-subtle: #DCDFE4;
+      --surface-subtle: #F7F9FC;
+      --surface-hover: #EAF1FF;
+      --border-subtle: #D8E0EC;
       --border-strong: #161616;
-      --ink-primary: #161616;
-      --ink-secondary: #525252;
-      --ink-muted: #6F6F6F;
+      --ink-primary: #121621;
+      --ink-secondary: #4B5565;
+      --ink-muted: #697586;
 
       --ibm-blue: #0F62FE;
       --ibm-blue-hover: #0043CE;
       --ibm-blue-tint: #EDF5FF;
       --ibm-blue-border: #78A9FF;
+      --accent-teal: #007D79;
+      --accent-teal-bg: #E6F7F6;
 
       --status-green: #198038;
       --status-green-bg: #DEFBE6;
@@ -51,13 +53,15 @@
       --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
+      --radius-xl: 14px;
       --radius-lg: 10px;
-      --radius-md: 6px;
-      --radius-sm: 4px;
-      --shadow-surface: 0 1px 3px rgba(22, 22, 22, 0.06), 0 1px 2px rgba(22, 22, 22, 0.04);
+      --radius-md: 7px;
+      --radius-sm: 5px;
+      --shadow-panel: 0 10px 30px -10px rgba(15, 36, 84, 0.1), 0 2px 6px rgba(18, 22, 33, 0.04);
+      --shadow-card: 0 2px 8px rgba(15, 36, 84, 0.06);
 
       accent-color: var(--ibm-blue);
-      scrollbar-color: #8D8D8D var(--bg-canvas);
+      scrollbar-color: #8D99AE var(--bg-canvas);
     }
 
     *,
@@ -75,22 +79,113 @@
       margin: 0;
       min-block-size: 100dvb;
       font-family: var(--font-sans);
-      background: var(--bg-canvas);
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(15, 98, 254, 0.08) 0%, transparent 42%),
+        radial-gradient(circle at 88% 82%, rgba(0, 125, 121, 0.07) 0%, transparent 44%),
+        radial-gradient(rgba(15, 98, 254, 0.14) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
       color: var(--ink-primary);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
     }
 
-    /* Top IBM-Style Header Strip */
+    /* Interactive Mathematical Symbol Field Background */
+    .math-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: auto;
+    }
+
+    .bg-symbol {
+      position: absolute;
+      font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif;
+      font-weight: 600;
+      color: rgba(15, 98, 254, 0.16);
+      user-select: none;
+      cursor: default;
+      padding: 0.35rem 0.55rem;
+      border-radius: 10px;
+      transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg)) scale(1);
+      will-change: transform, color, opacity;
+      transition:
+        color 220ms ease-out,
+        background-color 220ms ease-out,
+        box-shadow 220ms ease-out,
+        transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bg-symbol.near {
+      color: rgba(15, 98, 254, 0.48);
+    }
+
+    .bg-symbol:hover {
+      color: var(--ibm-blue);
+      background-color: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 6px 18px rgba(15, 98, 254, 0.18), 0 0 0 1px rgba(15, 98, 254, 0.28);
+      z-index: 2;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .bg-symbol:hover {
+        transform: translate3d(0, -4px, 0) rotate(0deg) scale(1.28) !important;
+      }
+    }
+
+    .bg-symbol-tip {
+      position: absolute;
+      inset-block-start: calc(100% + 4px);
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      padding: 0.14rem 0.42rem;
+      border-radius: 4px;
+      background: var(--ink-primary);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms ease-out;
+    }
+
+    .bg-symbol:hover .bg-symbol-tip {
+      opacity: 1;
+    }
+
+    /* Foreground UI sits cleanly above backdrop */
+    .topbar,
+    .shell {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Allow backdrop symbols in outer margins to receive hover events */
+    .shell {
+      pointer-events: none;
+    }
+
+    .panel,
     .topbar {
-      background: var(--surface);
+      pointer-events: auto;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
       border-block-end: 1px solid var(--border-subtle);
-      padding-block: 0.9rem;
+      padding-block: 0.85rem;
       padding-inline: 1.5rem;
     }
 
     .topbar-inner {
-      inline-size: min(100%, 1180px);
+      inline-size: min(100%, 1220px);
       margin-inline: auto;
       display: flex;
       flex-wrap: wrap;
@@ -106,28 +201,29 @@
     }
 
     .brand-mark {
-      inline-size: 40px;
-      block-size: 40px;
+      inline-size: 42px;
+      block-size: 42px;
       border-radius: var(--radius-md);
       background: var(--ibm-blue);
       color: #FFFFFF;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 98, 254, 0.28);
     }
 
     .brand-title {
       margin: 0;
       font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: -0.015em;
-      line-height: 1.25;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
       color: var(--ink-primary);
     }
 
     .brand-sub {
       margin: 0.1rem 0 0;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--ink-secondary);
       font-family: var(--font-mono);
     }
@@ -144,7 +240,7 @@
       align-items: center;
       gap: 0.45rem;
       padding-block: 0.38rem;
-      padding-inline: 0.78rem;
+      padding-inline: 0.82rem;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--surface-subtle);
@@ -181,33 +277,33 @@
       background: var(--err-border);
     }
 
-    /* Main Page Shell */
+    /* Main Workspace */
     .shell {
-      inline-size: min(100%, 1180px);
+      inline-size: min(100%, 1220px);
       margin-inline: auto;
-      padding-block: 1.5rem 2.5rem;
+      padding-block: 1.65rem 2.75rem;
       padding-inline: 1.5rem;
     }
 
     .workbench {
       display: grid;
-      grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 455px) minmax(0, 1fr);
       gap: 1.5rem;
       align-items: start;
     }
 
-    @media (max-width: 920px) {
+    @media (max-width: 960px) {
       .workbench {
         grid-template-columns: minmax(0, 1fr);
       }
     }
 
     .panel {
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.96);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-surface);
-      padding: 1.35rem;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-panel);
+      padding: 1.4rem;
       display: grid;
       gap: 1.15rem;
     }
@@ -217,28 +313,44 @@
       flex-wrap: wrap;
       align-items: safe center;
       justify-content: space-between;
-      gap: 0.6rem;
-      padding-block-end: 0.8rem;
+      gap: 0.65rem;
+      padding-block-end: 0.85rem;
       border-block-end: 1px solid var(--border-subtle);
+    }
+
+    .panel-heading-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .panel-icon {
+      inline-size: 30px;
+      block-size: 30px;
+      border-radius: var(--radius-md);
+      background: var(--ibm-blue-tint);
+      color: var(--ibm-blue);
+      border: 1px solid #C5DAFF;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
     .panel-title {
       margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
+      font-size: 1.02rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
       color: var(--ink-primary);
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
     }
 
     .mode-tag {
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 600;
-      padding-block: 0.2rem;
-      padding-inline: 0.55rem;
-      border-radius: var(--radius-sm);
+      padding-block: 0.22rem;
+      padding-inline: 0.6rem;
+      border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--surface-subtle);
       color: var(--ink-secondary);
@@ -250,29 +362,30 @@
       color: var(--ibm-blue-hover);
     }
 
-    /* Drawing Canvas Stage */
+    /* Drawing Studio Pad */
     .canvas-stage {
       position: relative;
       inline-size: 100%;
       max-inline-size: 380px;
       margin-inline: auto;
       aspect-ratio: 1 / 1;
-      border: 1.5px solid #C6C6C6;
-      border-radius: var(--radius-md);
+      border: 1.5px solid #BFC8D6;
+      border-radius: var(--radius-lg);
       background: #FFFFFF;
+      box-shadow: inset 0 2px 10px rgba(15, 36, 84, 0.04);
       overflow: hidden;
       transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
     }
 
     .canvas-stage:hover {
-      border-color: #8D8D8D;
+      border-color: var(--ibm-blue-border);
     }
 
     .canvas-stage.drag-over {
       border-color: var(--ibm-blue);
       border-style: dashed;
       border-width: 2px;
-      box-shadow: inset 0 0 0 3px rgba(15, 98, 254, 0.12);
+      box-shadow: inset 0 0 0 4px rgba(15, 98, 254, 0.14);
     }
 
     .canvas-guides {
@@ -280,10 +393,11 @@
       inset: 0;
       pointer-events: none;
       background-image:
-        linear-gradient(to right, rgba(22, 22, 22, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(22, 22, 22, 0.05) 1px, transparent 1px);
-      background-size: 50% 50%;
-      background-position: -1px -1px;
+        linear-gradient(to right, rgba(15, 98, 254, 0.07) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 98, 254, 0.07) 1px, transparent 1px),
+        radial-gradient(rgba(15, 98, 254, 0.12) 1px, transparent 1px);
+      background-size: 50% 50%, 50% 50%, 20px 20px;
+      background-position: -1px -1px, -1px -1px, 0 0;
     }
 
     .canvas-placeholder {
@@ -295,7 +409,7 @@
       text-align: center;
       pointer-events: none;
       color: var(--ink-secondary);
-      font-size: 0.875rem;
+      font-size: 0.88rem;
       transition: opacity 150ms ease-out;
     }
 
@@ -306,8 +420,12 @@
     .canvas-placeholder-inner {
       display: grid;
       justify-items: center;
-      gap: 0.45rem;
+      gap: 0.55rem;
       max-inline-size: 26ch;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 0.9rem 1.1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
     }
 
     #draw-canvas {
@@ -318,40 +436,50 @@
       touch-action: none;
     }
 
-    /* Quick Presentation Sample Presets */
+    /* Demo Presets */
     .presets-row {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
-      gap: 0.45rem;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
     }
 
     .presets-label {
       font-size: 0.78rem;
       font-weight: 600;
       color: var(--ink-secondary);
-      margin-inline-end: 0.15rem;
+    }
+
+    .presets-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
     }
 
     .preset-btn {
       padding-block: 0.28rem;
-      padding-inline: 0.62rem;
-      font-family: var(--font-mono);
-      font-size: 0.82rem;
+      padding-inline: 0.65rem;
+      font-family: "Cambria Math", var(--font-mono);
+      font-size: 0.95rem;
       font-weight: 600;
-      background: var(--surface-subtle);
+      background: var(--surface);
       color: var(--ink-primary);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
     }
 
     .preset-btn:hover:not(:disabled) {
-      background: var(--ibm-blue-tint);
-      border-color: var(--ibm-blue-border);
-      color: var(--ibm-blue-hover);
+      background: var(--ibm-blue);
+      border-color: var(--ibm-blue);
+      color: #FFFFFF;
     }
 
-    /* Pen Control & Action Buttons */
+    /* Pen Nib & Action Buttons */
     .pen-row {
       display: flex;
       align-items: safe center;
@@ -390,8 +518,8 @@
     }
 
     .pen-dot-box {
-      inline-size: 26px;
-      block-size: 26px;
+      inline-size: 28px;
+      block-size: 28px;
       background: var(--surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
@@ -418,15 +546,15 @@
       cursor: pointer;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-subtle);
-      padding-block: 0.58rem;
+      padding-block: 0.6rem;
       padding-inline: 0.85rem;
       font-weight: 600;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
-      transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out;
+      transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
     }
 
     button:focus-visible,
@@ -447,28 +575,31 @@
 
     .btn-ghost:hover:not(:disabled) {
       background: var(--surface-hover);
-      border-color: #8D8D8D;
+      border-color: #9BB8F8;
     }
 
     .btn-secondary {
-      background: var(--surface-subtle);
-      color: var(--ink-primary);
+      background: var(--ibm-blue-tint);
+      border-color: #B4CEFF;
+      color: var(--ibm-blue-hover);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: var(--surface-hover);
-      border-color: #8D8D8D;
+      background: #D8E7FF;
+      border-color: var(--ibm-blue-border);
     }
 
     .btn-primary {
       background: var(--ibm-blue);
       border-color: var(--ibm-blue);
       color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 98, 254, 0.24);
     }
 
     .btn-primary:hover:not(:disabled) {
       background: var(--ibm-blue-hover);
       border-color: var(--ibm-blue-hover);
+      box-shadow: 0 4px 14px rgba(15, 98, 254, 0.34);
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -518,30 +649,28 @@
       color: var(--ink-primary);
     }
 
-    /* Pipeline Telemetry Strip (Glass-Box Explainability) */
+    /* Right Column Stack: Prediction Dashboard + Significance Encyclopedia Card */
+    .right-column {
+      display: grid;
+      gap: 1.35rem;
+    }
+
+    /* 3-Tile Pipeline Telemetry Strip */
     .telemetry-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: safe center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding-block: 0.65rem;
-      padding-inline: 0.85rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.85rem;
+      padding: 0.75rem 0.9rem;
       background: var(--surface-subtle);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
     }
 
-    .tensor-preview-group {
-      display: flex;
-      align-items: safe center;
-      gap: 0.65rem;
-    }
-
     .tensor-box {
-      inline-size: 44px;
-      block-size: 44px;
-      border: 1px solid var(--border-strong);
+      inline-size: 48px;
+      block-size: 48px;
+      border: 1.5px solid var(--ink-primary);
       border-radius: var(--radius-sm);
       background: #FFFFFF;
       display: grid;
@@ -573,12 +702,12 @@
 
     .tensor-caption {
       display: grid;
-      gap: 0.08rem;
+      gap: 0.1rem;
     }
 
     .tensor-caption strong {
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.82rem;
+      font-weight: 700;
       color: var(--ink-primary);
     }
 
@@ -593,14 +722,15 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.45rem;
+      justify-content: flex-end;
     }
 
     .metric-chip {
       font-family: var(--font-mono);
       font-size: 0.74rem;
       font-weight: 600;
-      padding-block: 0.22rem;
-      padding-inline: 0.55rem;
+      padding-block: 0.24rem;
+      padding-inline: 0.6rem;
       border-radius: var(--radius-sm);
       background: var(--surface);
       border: 1px solid var(--border-subtle);
@@ -642,22 +772,22 @@
     }
 
     .empty-state {
-      padding-block: 2.5rem;
+      padding-block: 2.25rem;
       padding-inline: 1.5rem;
       text-align: center;
       color: var(--ink-secondary);
       background: var(--surface-subtle);
-      border: 1px dashed #C6C6C6;
+      border: 1px dashed #BFC8D6;
       border-radius: var(--radius-md);
       font-size: 0.9rem;
     }
 
     .empty-state p {
       margin: 0 auto;
-      max-inline-size: 40ch;
+      max-inline-size: 42ch;
     }
 
-    /* Dominant #1 Winner + Compact #2/#3 Candidates */
+    /* Dominant #1 Winner + #2/#3 Runner-Ups */
     .predictions-stack {
       display: grid;
       gap: 0.9rem;
@@ -665,43 +795,46 @@
 
     .winner-card {
       display: grid;
-      grid-template-columns: 92px minmax(0, 1fr);
-      gap: 1rem;
-      padding: 1rem;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      background: var(--surface-subtle);
+      grid-template-columns: 98px minmax(0, 1fr);
+      gap: 1.05rem;
+      padding: 1.05rem;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      background: linear-gradient(135deg, #F5F9FF 0%, #FFFFFF 65%);
+      box-shadow: var(--shadow-card);
       align-items: center;
       cursor: pointer;
-      transition: border-color 140ms ease-out, background-color 140ms ease-out;
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
     }
 
     .winner-card:hover {
-      background: var(--ibm-blue-tint);
+      border-color: var(--ibm-blue-border);
+      box-shadow: 0 6px 18px rgba(15, 98, 254, 0.12);
     }
 
     .winner-card.is-selected {
       border: 2px solid var(--ibm-blue);
-      background: var(--ibm-blue-tint);
+      box-shadow: 0 6px 20px rgba(15, 98, 254, 0.15);
     }
 
     .winner-glyph {
-      inline-size: 92px;
-      block-size: 92px;
+      inline-size: 98px;
+      block-size: 98px;
       display: grid;
       place-items: center;
       background: var(--surface);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
-      font-size: 2.65rem;
+      font-size: 2.75rem;
       color: var(--ink-primary);
       overflow: hidden;
+      box-shadow: inset 0 1px 4px rgba(15, 36, 84, 0.04);
     }
 
     .winner-body {
       min-inline-size: 0;
       display: grid;
-      gap: 0.5rem;
+      gap: 0.55rem;
     }
 
     .winner-top {
@@ -716,8 +849,8 @@
       font-family: var(--font-mono);
       font-size: 0.72rem;
       font-weight: 700;
-      padding-block: 0.16rem;
-      padding-inline: 0.55rem;
+      padding-block: 0.18rem;
+      padding-inline: 0.6rem;
       border-radius: 999px;
       background: var(--ibm-blue);
       color: #FFFFFF;
@@ -726,10 +859,10 @@
 
     .winner-conf {
       font-family: var(--font-mono);
-      font-size: 1.05rem;
+      font-size: 1.15rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      color: var(--ink-primary);
+      color: var(--ibm-blue-hover);
     }
 
     .winner-actions {
@@ -742,66 +875,58 @@
 
     .winner-latex {
       font-family: var(--font-mono);
-      font-size: 1.35rem;
-      font-weight: 600;
+      font-size: 1.4rem;
+      font-weight: 700;
       color: var(--ink-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .runnerups-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    .runnerups-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 600px) {
+      .runnerups-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .runnerup-card {
+      display: grid;
+      grid-template-columns: 46px minmax(0, 1fr);
+      gap: 0.75rem;
+      padding: 0.75rem;
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-md);
       background: var(--surface);
-      overflow: hidden;
-    }
-
-    .runnerup-row {
-      display: grid;
-      grid-template-columns: 2.2rem 44px minmax(0, 1fr) auto;
       align-items: center;
-      gap: 0.75rem;
-      padding-block: 0.62rem;
-      padding-inline: 0.85rem;
       cursor: pointer;
-      transition: background-color 140ms ease-out;
+      transition: border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
     }
 
-    .runnerup-row + .runnerup-row {
-      border-block-start: 1px solid var(--border-subtle);
-    }
-
-    .runnerup-row:hover {
+    .runnerup-card:hover {
       background: var(--surface-subtle);
+      border-color: var(--ibm-blue-border);
     }
 
-    .runnerup-row.is-selected {
+    .runnerup-card.is-selected {
       background: var(--ibm-blue-tint);
-      outline: 2px solid var(--ibm-blue);
-      outline-offset: -2px;
-    }
-
-    .runnerup-rank {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--ink-secondary);
-      text-align: center;
+      border: 2px solid var(--ibm-blue);
     }
 
     .runnerup-glyph {
-      inline-size: 44px;
-      block-size: 42px;
+      inline-size: 46px;
+      block-size: 46px;
       display: grid;
       place-items: center;
       background: var(--surface-subtle);
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-sm);
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       color: var(--ink-primary);
       overflow: hidden;
     }
@@ -809,14 +934,33 @@
     .runnerup-meta {
       min-inline-size: 0;
       display: grid;
-      gap: 0.3rem;
+      gap: 0.32rem;
     }
 
     .runnerup-top {
       display: flex;
       align-items: safe center;
       justify-content: space-between;
-      gap: 0.5rem;
+      gap: 0.45rem;
+    }
+
+    .runnerup-rank-latex {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-inline-size: 0;
+    }
+
+    .runnerup-rank {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.08rem 0.35rem;
+      border-radius: 4px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-secondary);
+      flex-shrink: 0;
     }
 
     .runnerup-latex {
@@ -831,22 +975,29 @@
 
     .runnerup-conf {
       font-family: var(--font-mono);
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.78rem;
+      font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--ink-secondary);
       white-space: nowrap;
     }
 
+    .runnerup-bottom {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
     .bar-track {
+      flex: 1;
       inline-size: 100%;
       block-size: 7px;
-      background: #E0E0E0;
+      background: #E2E8F0;
       border-radius: 999px;
       overflow: hidden;
     }
 
-    .runnerup-row .bar-track {
+    .runnerup-card .bar-track {
       block-size: 5px;
     }
 
@@ -859,22 +1010,21 @@
 
     @media (prefers-reduced-motion: no-preference) {
       .bar-fill {
-        transition: inline-size 320ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: inline-size 340ms cubic-bezier(0.22, 1, 0.36, 1);
       }
     }
 
     .copy-btn {
-      padding-block: 0.38rem;
-      padding-inline: 0.72rem;
-      font-size: 0.78rem;
+      padding-block: 0.28rem;
+      padding-inline: 0.55rem;
+      font-size: 0.74rem;
       background: var(--surface);
       color: var(--ink-primary);
-      min-inline-size: 5rem;
     }
 
     .copy-btn:hover:not(:disabled) {
       background: var(--surface-hover);
-      border-color: #8D8D8D;
+      border-color: var(--ibm-blue-border);
     }
 
     .winner-card .copy-btn {
@@ -882,7 +1032,8 @@
       border-color: var(--ibm-blue);
       color: #FFFFFF;
       padding-block: 0.44rem;
-      padding-inline: 0.88rem;
+      padding-inline: 0.9rem;
+      font-size: 0.82rem;
     }
 
     .winner-card .copy-btn:hover:not(:disabled) {
@@ -897,35 +1048,40 @@
       color: #0E6027;
     }
 
-    /* Symbol Significance & Usage Inspector */
-    .details-card {
+    /* Dedicated Symbol Significance & Usage Dashboard Card */
+    .details-panel {
       display: none;
-      gap: 0.85rem;
-      padding: 1.05rem;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-md);
-      background: var(--surface-subtle);
     }
 
-    .details-card.show {
+    .details-panel.show {
       display: grid;
     }
 
-    .details-header {
+    .details-hero {
       display: flex;
       flex-wrap: wrap;
       align-items: safe center;
       justify-content: space-between;
-      gap: 0.5rem;
-      padding-block-end: 0.6rem;
-      border-block-end: 1px solid var(--border-subtle);
+      gap: 0.75rem;
     }
 
-    .details-title-wrap {
+    .details-identity {
       display: flex;
-      flex-wrap: wrap;
       align-items: safe center;
-      gap: 0.5rem;
+      gap: 0.75rem;
+    }
+
+    .details-mini-glyph {
+      inline-size: 48px;
+      block-size: 48px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--ibm-blue-border);
+      background: var(--ibm-blue-tint);
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      color: var(--ink-primary);
+      flex-shrink: 0;
     }
 
     .details-rank {
@@ -933,9 +1089,9 @@
       font-size: 0.72rem;
       font-weight: 700;
       padding-block: 0.14rem;
-      padding-inline: 0.48rem;
+      padding-inline: 0.5rem;
       border-radius: var(--radius-sm);
-      background: var(--surface);
+      background: var(--surface-subtle);
       border: 1px solid var(--border-subtle);
       color: var(--ink-primary);
     }
@@ -947,41 +1103,56 @@
     }
 
     .details-name {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 600;
+      margin: 0.15rem 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
       color: var(--ink-primary);
     }
 
     .domain-pill {
       font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 600;
-      padding-block: 0.2rem;
-      padding-inline: 0.58rem;
+      padding-block: 0.24rem;
+      padding-inline: 0.65rem;
       border-radius: 999px;
-      background: var(--ibm-blue-tint);
-      border: 1px solid var(--ibm-blue-border);
-      color: var(--ibm-blue-hover);
+      background: var(--accent-teal-bg);
+      border: 1px solid #9EF0F0;
+      color: var(--accent-teal);
     }
 
-    .details-grid {
+    .details-columns {
       display: grid;
-      gap: 0.65rem;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.85rem;
     }
 
-    .detail-item {
+    @media (max-width: 640px) {
+      .details-columns {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .detail-tile {
+      padding: 0.9rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
       display: grid;
-      gap: 0.18rem;
+      gap: 0.35rem;
+      align-content: start;
     }
 
     .detail-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
       font-family: var(--font-mono);
-      font-size: 0.7rem;
-      font-weight: 600;
+      font-size: 0.72rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
+      color: var(--ibm-blue-hover);
     }
 
     .detail-text {
@@ -991,13 +1162,27 @@
       line-height: 1.5;
     }
 
-    .example-box {
-      padding-block: 0.58rem;
-      padding-inline: 0.85rem;
-      border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-      font-size: 1.02rem;
+    .formula-stage {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: safe center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid #B4CEFF;
+      border-radius: var(--radius-md);
+      background: var(--ibm-blue-tint);
+    }
+
+    .formula-left {
+      display: grid;
+      gap: 0.2rem;
+      min-inline-size: 0;
+      flex: 1;
+    }
+
+    .formula-render {
+      font-size: 1.15rem;
       color: var(--ink-primary);
       overflow-x: auto;
     }
@@ -1050,16 +1235,16 @@
       border-color: var(--ibm-blue-border);
     }
 
-    /* Native Modal Dialog for Model & Pipeline Architecture */
+    /* Native Modal Dialog: Model & Pipeline Specs */
     dialog.specs-dialog {
       inline-size: min(92vw, 680px);
       max-block-size: 86dvb;
       padding: 0;
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-xl);
       background: var(--surface);
       color: var(--ink-primary);
-      box-shadow: 0 20px 48px rgba(22, 22, 22, 0.18);
+      box-shadow: 0 24px 54px rgba(18, 22, 33, 0.22);
     }
 
     dialog.specs-dialog:modal {
@@ -1067,7 +1252,7 @@
     }
 
     dialog.specs-dialog::backdrop {
-      background: rgba(22, 22, 22, 0.45);
+      background: rgba(18, 22, 33, 0.45);
       overflow: hidden;
       overscroll-behavior: contain;
     }
@@ -1090,7 +1275,7 @@
     .dialog-header h1 {
       margin: 0;
       font-size: 1.15rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ink-primary);
     }
 
@@ -1113,7 +1298,7 @@
     .spec-card h2 {
       margin: 0;
       font-size: 0.88rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--ibm-blue-hover);
     }
 
@@ -1146,7 +1331,7 @@
       color: #FFFFFF;
       font-size: 0.84rem;
       font-weight: 500;
-      box-shadow: 0 8px 24px rgba(22, 22, 22, 0.22);
+      box-shadow: 0 8px 24px rgba(18, 22, 33, 0.24);
       opacity: 0;
       pointer-events: none;
     }
@@ -1189,9 +1374,18 @@
       }
 
       .winner-glyph {
-        inline-size: 72px;
-        block-size: 72px;
-        font-size: 2rem;
+        inline-size: 74px;
+        block-size: 74px;
+        font-size: 2.1rem;
+      }
+
+      .telemetry-strip {
+        grid-template-columns: auto 1fr;
+      }
+
+      .metrics-pills {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
       }
     }
 
@@ -1220,8 +1414,8 @@
     @media (forced-colors: active) {
       .panel,
       .winner-card,
-      .runnerups-list,
-      .details-card,
+      .runnerup-card,
+      .detail-tile,
       .status-pill,
       button {
         border: 1px solid CanvasText;
@@ -1233,6 +1427,9 @@
   </style>
 </head>
 <body>
+  <!-- Interactive Floating Mathematical Symbol Backdrop -->
+  <div class="math-backdrop" id="math-backdrop" aria-hidden="true"></div>
+
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -1260,10 +1457,15 @@
 
   <main class="shell">
     <section class="workbench">
-      <!-- Left Column: Input Pad -->
+      <!-- Dashboard 1: Drawing & Image Acquisition Studio -->
       <div class="panel">
         <div class="panel-header">
-          <h2 class="panel-title">Symbol Acquisition Pad</h2>
+          <div class="panel-heading-group">
+            <span class="panel-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
+            <h2 class="panel-title">Drawing &amp; Photo Studio</h2>
+          </div>
           <span class="mode-tag" id="input-mode-badge">Canvas Mode</span>
         </div>
 
@@ -1272,19 +1474,21 @@
           <div class="canvas-placeholder" id="canvas-placeholder">
             <div class="canvas-placeholder-inner">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-              <span>Draw a symbol here, drop a photo (PNG/JPEG/WEBP), or try a sample below</span>
+              <span>Draw any math symbol, drop a photo (PNG/JPEG/WEBP), or try a sample below</span>
             </div>
           </div>
           <canvas id="draw-canvas" width="320" height="320" aria-label="Math symbol drawing canvas"></canvas>
         </div>
 
         <div class="presets-row" aria-label="Demo sample strokes">
-          <span class="presets-label">Try sample:</span>
-          <button type="button" class="preset-btn" data-sample="sum" title="Draw summation">∑</button>
-          <button type="button" class="preset-btn" data-sample="int" title="Draw integral">∫</button>
-          <button type="button" class="preset-btn" data-sample="alpha" title="Draw alpha">α</button>
-          <button type="button" class="preset-btn" data-sample="div" title="Draw division">÷</button>
-          <button type="button" class="preset-btn" data-sample="nabla" title="Draw nabla">∇</button>
+          <span class="presets-label">Try live sample:</span>
+          <div class="presets-buttons">
+            <button type="button" class="preset-btn" data-sample="sum" title="Draw summation">∑</button>
+            <button type="button" class="preset-btn" data-sample="int" title="Draw integral">∫</button>
+            <button type="button" class="preset-btn" data-sample="alpha" title="Draw alpha">α</button>
+            <button type="button" class="preset-btn" data-sample="div" title="Draw division">÷</button>
+            <button type="button" class="preset-btn" data-sample="nabla" title="Draw nabla">∇</button>
+          </div>
         </div>
 
         <div class="pen-row">
@@ -1322,22 +1526,27 @@
         </div>
       </div>
 
-      <!-- Right Column: Glass-Box Telemetry, Top-3 Results & Significance -->
-      <div class="panel">
-        <div class="panel-header">
-          <h2 class="panel-title">Classification &amp; Mathematical Context</h2>
-          <span class="mode-tag">Top-3 Ranked</span>
-        </div>
+      <!-- Right Column: Prediction Dashboard + Symbol Significance & Usage Dashboard -->
+      <div class="right-column">
+        <!-- Dashboard 2: Inference & Top-3 Prediction Results -->
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-heading-group">
+              <span class="panel-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </span>
+              <h2 class="panel-title">Prediction &amp; Tensor Telemetry</h2>
+            </div>
+            <span class="mode-tag">Top-3 Ranked</span>
+          </div>
 
-        <!-- Live Preprocessing & Inference Telemetry -->
-        <div class="telemetry-strip">
-          <div class="tensor-preview-group">
+          <div class="telemetry-strip">
             <div class="tensor-box">
               <img
                 id="model-preview-img"
                 class="tensor-img"
-                width="44"
-                height="44"
+                width="48"
+                height="48"
                 alt="Processed 32x32 model input tensor"
               />
               <span class="tensor-empty">32×32</span>
@@ -1346,53 +1555,74 @@
               <strong>Model Input (32×32)</strong>
               <span>Otsu + Border-Safe + CoM Aligned</span>
             </div>
+            <div class="metrics-pills">
+              <span class="metric-chip">5-View TTA</span>
+              <span class="metric-chip" id="latency-badge">— ms</span>
+            </div>
           </div>
 
-          <div class="metrics-pills">
-            <span class="metric-chip" id="tta-chip">5-View TTA</span>
-            <span class="metric-chip" id="latency-badge">— ms</span>
+          <div class="banner" id="feedback-banner" role="status"></div>
+
+          <div id="results-container">
+            <div class="empty-state">
+              <p>Draw a symbol, upload a paper photo, or click a live sample (<code>∑</code>, <code>∫</code>, <code>α</code>, <code>÷</code>, <code>∇</code>) to view the 32×32 normalized input and Top-3 LaTeX predictions.</p>
+            </div>
+          </div>
+
+          <div class="history-bar" id="history-bar">
+            <span class="history-label">Session History (click to copy LaTeX)</span>
+            <div class="history-chips" id="history-chips"></div>
           </div>
         </div>
 
-        <div class="banner" id="feedback-banner" role="status"></div>
-
-        <div id="results-container">
-          <div class="empty-state">
-            <p>Draw a symbol, upload a handwritten paper photo, or click a preset sample to inspect the normalized 32×32 tensor and Top-3 LaTeX predictions.</p>
-          </div>
-        </div>
-
-        <section class="details-card" id="symbol-details-card" aria-live="polite">
-          <div class="details-header">
-            <div class="details-title-wrap">
-              <span class="details-rank rank-1" id="detail-rank">#1</span>
-              <h3 class="details-name" id="detail-name">Symbol Significance &amp; Usage</h3>
+        <!-- Dashboard 3: Dedicated Symbol Significance & Usage Card -->
+        <section class="panel details-panel" id="symbol-details-card" aria-live="polite">
+          <div class="panel-header">
+            <div class="panel-heading-group">
+              <span class="panel-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              </span>
+              <h2 class="panel-title">Symbol Significance &amp; Usage</h2>
             </div>
             <span class="domain-pill" id="detail-domain"></span>
           </div>
 
-          <div class="details-grid">
-            <div class="detail-item">
-              <span class="detail-label">Significance</span>
+          <div class="details-hero">
+            <div class="details-identity">
+              <div class="details-mini-glyph" id="detail-glyph" aria-hidden="true"></div>
+              <div>
+                <span class="details-rank rank-1" id="detail-rank">#1</span>
+                <h3 class="details-name" id="detail-name">Symbol Name</h3>
+              </div>
+            </div>
+            <p class="details-hint">Click #1, #2, or #3 above to compare look-alikes</p>
+          </div>
+
+          <div class="details-columns">
+            <div class="detail-tile">
+              <span class="detail-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+                <span>Mathematical Meaning</span>
+              </span>
               <p class="detail-text" id="detail-significance"></p>
             </div>
-            <div class="detail-item">
-              <span class="detail-label">Where It Is Used</span>
+            <div class="detail-tile">
+              <span class="detail-label">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span>Real-World Applications</span>
+              </span>
               <p class="detail-text" id="detail-usage"></p>
-            </div>
-            <div class="detail-item">
-              <span class="detail-label">Example Formula</span>
-              <div class="example-box" id="detail-example"></div>
             </div>
           </div>
 
-          <p class="details-hint">Select #1, #2, or #3 above to compare look-alike symbols (e.g. 0 vs o vs O, or \Sigma vs \sum).</p>
+          <div class="formula-stage">
+            <div class="formula-left">
+              <span class="detail-label">Canonical Formula Example</span>
+              <div class="formula-render" id="detail-example"></div>
+            </div>
+            <button type="button" class="copy-btn" id="copy-formula-btn">Copy Formula</button>
+          </div>
         </section>
-
-        <div class="history-bar" id="history-bar">
-          <span class="history-label">Session History (click to copy LaTeX)</span>
-          <div class="history-chips" id="history-chips"></div>
-        </div>
       </div>
     </section>
   </main>
@@ -1431,6 +1661,109 @@
   <div class="copy-toast" id="copy-toast" role="status" aria-live="polite"></div>
 
   <script>
+    /* --- Interactive Mathematical Symbol Backdrop --- */
+    const backdropEl = document.getElementById("math-backdrop");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const BACKDROP_SYMBOLS = [
+      { glyph: "∑", label: "\\sum", x: 3, y: 12, size: "2.6rem", rot: -12 },
+      { glyph: "∫", label: "\\int", x: 92, y: 14, size: "2.9rem", rot: 10 },
+      { glyph: "∇", label: "\\nabla", x: 6, y: 34, size: "2.1rem", rot: 8 },
+      { glyph: "π", label: "\\pi", x: 94, y: 36, size: "2.3rem", rot: -8 },
+      { glyph: "∞", label: "\\infty", x: 4, y: 58, size: "2.4rem", rot: -14 },
+      { glyph: "∂", label: "\\partial", x: 93, y: 56, size: "2.4rem", rot: 12 },
+      { glyph: "α", label: "\\alpha", x: 7, y: 79, size: "2.1rem", rot: 6 },
+      { glyph: "Ω", label: "\\Omega", x: 91, y: 78, size: "2.3rem", rot: -10 },
+      { glyph: "λ", label: "\\lambda", x: 16, y: 9, size: "1.9rem", rot: 11 },
+      { glyph: "θ", label: "\\theta", x: 82, y: 8, size: "1.95rem", rot: -7 },
+      { glyph: "μ", label: "\\mu", x: 14, y: 90, size: "2.0rem", rot: -9 },
+      { glyph: "∀", label: "\\forall", x: 84, y: 90, size: "2.0rem", rot: 7 },
+      { glyph: "∃", label: "\\exists", x: 29, y: 6, size: "1.75rem", rot: -6 },
+      { glyph: "∮", label: "\\oint", x: 69, y: 7, size: "2.25rem", rot: 9 },
+      { glyph: "∆", label: "\\Delta", x: 48, y: 6, size: "1.85rem", rot: 4 },
+      { glyph: "√", label: "\\sqrt{}", x: 32, y: 92, size: "2.05rem", rot: -5 },
+      { glyph: "ℝ", label: "\\mathbb{R}", x: 51, y: 92, size: "2.0rem", rot: 6 },
+      { glyph: "⊗", label: "\\otimes", x: 68, y: 92, size: "1.9rem", rot: -8 },
+      { glyph: "÷", label: "\\div", x: 2, y: 92, size: "2.2rem", rot: 12 },
+      { glyph: "±", label: "\\pm", x: 95, y: 92, size: "2.15rem", rot: -11 },
+      { glyph: "∈", label: "\\in", x: 1, y: 46, size: "1.8rem", rot: 5 },
+      { glyph: "≈", label: "\\approx", x: 96, y: 46, size: "1.85rem", rot: -6 },
+      { glyph: "φ", label: "\\varphi", x: 21, y: 22, size: "1.65rem", rot: -12 },
+      { glyph: "σ", label: "\\sigma", x: 77, y: 21, size: "1.7rem", rot: 10 }
+    ];
+
+    const backdropNodes = BACKDROP_SYMBOLS.map((item) => {
+      const span = document.createElement("span");
+      span.className = "bg-symbol";
+      span.style.insetInlineStart = `${item.x}%`;
+      span.style.insetBlockStart = `${item.y}%`;
+      span.style.fontSize = item.size;
+      span.style.setProperty("--rot", `${item.rot}deg`);
+      span.textContent = item.glyph;
+
+      const tip = document.createElement("span");
+      tip.className = "bg-symbol-tip";
+      tip.textContent = item.label;
+      span.appendChild(tip);
+
+      backdropEl.appendChild(span);
+      return { el: span, baseRot: item.rot };
+    });
+
+    let rafPending = false;
+    let pointerX = -9999;
+    let pointerY = -9999;
+
+    function updateBackdropProximity() {
+      rafPending = false;
+      const radius = 165;
+      for (const node of backdropNodes) {
+        if (node.el.matches(":hover")) continue;
+        const rect = node.el.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = pointerX - cx;
+        const dy = pointerY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist < radius) {
+          const factor = 1 - dist / radius;
+          node.el.classList.add("near");
+          if (!reducedMotion.matches) {
+            const shiftX = (-dx / Math.max(dist, 1)) * factor * 10;
+            const shiftY = (-dy / Math.max(dist, 1)) * factor * 10;
+            const scale = 1 + factor * 0.16;
+            const rot = node.baseRot * (1 - factor * 0.6);
+            node.el.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, 0) rotate(${rot.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+          }
+        } else {
+          node.el.classList.remove("near");
+          if (!reducedMotion.matches) {
+            node.el.style.transform = `translate3d(0, 0, 0) rotate(${node.baseRot}deg) scale(1)`;
+          }
+        }
+      }
+    }
+
+    document.addEventListener("pointermove", (event) => {
+      pointerX = event.clientX;
+      pointerY = event.clientY;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateBackdropProximity);
+      }
+    });
+
+    document.addEventListener("pointerleave", () => {
+      pointerX = -9999;
+      pointerY = -9999;
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(updateBackdropProximity);
+      }
+    });
+
+    /* --- Core Studio Logic --- */
     const canvas = document.getElementById("draw-canvas");
     const canvasFrame = document.getElementById("canvas-frame");
     const canvasPlaceholder = document.getElementById("canvas-placeholder");
@@ -1456,12 +1789,14 @@
     const historyChips = document.getElementById("history-chips");
     const copyToast = document.getElementById("copy-toast");
     const symbolDetailsCard = document.getElementById("symbol-details-card");
+    const detailGlyph = document.getElementById("detail-glyph");
     const detailRank = document.getElementById("detail-rank");
     const detailName = document.getElementById("detail-name");
     const detailDomain = document.getElementById("detail-domain");
     const detailSignificance = document.getElementById("detail-significance");
     const detailUsage = document.getElementById("detail-usage");
     const detailExample = document.getElementById("detail-example");
+    const copyFormulaBtn = document.getElementById("copy-formula-btn");
     const specsDialog = document.getElementById("specs-dialog");
     const openSpecsBtn = document.getElementById("open-specs-btn");
 
@@ -1469,10 +1804,10 @@
     let lastPoint = null;
     let uploadedImageDataUrl = null;
     let toastTimer = null;
+    let currentFormulaLatex = "";
     const strokeHistory = [];
     const recentMatches = [];
 
-    /* --- Modal Dialog Progressive Enhancement Fallbacks --- */
     if (!("commandForElement" in HTMLButtonElement.prototype)) {
       openSpecsBtn.addEventListener("click", () => {
         if (!specsDialog.open) specsDialog.showModal();
@@ -1492,7 +1827,6 @@
       });
     }
 
-    /* --- Toast & Mode Helpers --- */
     function showCopyToast(latex) {
       if (toastTimer) clearTimeout(toastTimer);
       const checkSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -1519,6 +1853,22 @@
         copyToast.classList.remove("show");
       }, 1700);
     }
+
+    copyFormulaBtn.addEventListener("click", async () => {
+      if (!currentFormulaLatex) return;
+      try {
+        await navigator.clipboard.writeText(currentFormulaLatex);
+        showCopyToast(currentFormulaLatex);
+        copyFormulaBtn.textContent = "Copied!";
+        copyFormulaBtn.classList.add("copied");
+        setTimeout(() => {
+          copyFormulaBtn.textContent = "Copy Formula";
+          copyFormulaBtn.classList.remove("copied");
+        }, 1400);
+      } catch (_err) {
+        copyFormulaBtn.textContent = "Failed";
+      }
+    });
 
     function setInputMode(mode) {
       if (mode === "photo") {
@@ -1622,7 +1972,6 @@
     canvas.addEventListener("pointercancel", endStroke);
     penSizeInput.addEventListener("input", updatePenPreview);
 
-    /* --- Demo Sample Stroke Generator (for effortless live presentations) --- */
     function drawSampleSymbol(kind) {
       resetCanvas();
       pushSnapshot();
@@ -1682,7 +2031,6 @@
       btn.addEventListener("click", () => drawSampleSymbol(btn.dataset.sample));
     });
 
-    /* --- Banners, KaTeX & History --- */
     function createBannerIcon(type) {
       const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
       svg.setAttribute("width", "16");
@@ -1811,16 +2159,19 @@
 
     function updateSymbolDetails(item, rankIdx, selectableCards) {
       if (!item || !item.details) {
+        currentFormulaLatex = "";
         symbolDetailsCard.classList.remove("show");
         return;
       }
 
+      renderLatexSymbol(detailGlyph, item.latex);
       detailRank.textContent = `#${rankIdx + 1}`;
       detailRank.classList.toggle("rank-1", rankIdx === 0);
       detailName.textContent = item.details.name;
       detailDomain.textContent = item.details.domain;
       detailSignificance.textContent = item.details.significance;
       detailUsage.textContent = item.details.usage;
+      currentFormulaLatex = item.details.example;
       detailExample.title = item.details.example;
       renderLatexSymbol(detailExample, item.details.example);
       symbolDetailsCard.classList.add("show");
@@ -1922,18 +2273,14 @@
       stack.appendChild(winnerCard);
 
       if (runnerUps.length > 0) {
-        const list = document.createElement("ul");
-        list.className = "runnerups-list";
+        const grid = document.createElement("div");
+        grid.className = "runnerups-grid";
 
         runnerUps.forEach((item, idx) => {
           const rankIdx = idx + 1;
-          const li = document.createElement("li");
-          li.className = "runnerup-row";
-          selectableCards.push(li);
-
-          const rank = document.createElement("span");
-          rank.className = "runnerup-rank";
-          rank.textContent = `#${rankIdx + 1}`;
+          const card = document.createElement("article");
+          card.className = "runnerup-card";
+          selectableCards.push(card);
 
           const glyph = document.createElement("div");
           glyph.className = "runnerup-glyph";
@@ -1944,31 +2291,40 @@
 
           const top = document.createElement("div");
           top.className = "runnerup-top";
+          const rankLatex = document.createElement("div");
+          rankLatex.className = "runnerup-rank-latex";
+          const rank = document.createElement("span");
+          rank.className = "runnerup-rank";
+          rank.textContent = `#${rankIdx + 1}`;
           const code = document.createElement("code");
           code.className = "runnerup-latex";
           code.textContent = item.latex;
           code.title = item.latex;
+          rankLatex.append(rank, code);
+
           const conf = document.createElement("span");
           conf.className = "runnerup-conf";
           conf.textContent = `${item.confidence.toFixed(2)}%`;
-          top.append(code, conf);
+          top.append(rankLatex, conf);
 
+          const bottom = document.createElement("div");
+          bottom.className = "runnerup-bottom";
           const track = document.createElement("div");
           track.className = "bar-track";
           const fill = document.createElement("div");
           fill.className = "bar-fill";
           track.appendChild(fill);
           pendingBars.push({ el: fill, width: `${Math.max(2, Math.min(100, item.confidence))}%` });
-
-          meta.append(top, track);
-
           const copyBtn = createCopyButton(item.latex, "Copy");
-          li.append(rank, glyph, meta, copyBtn);
-          bindPredictionSelection(li, item, rankIdx, selectableCards);
-          list.appendChild(li);
+          bottom.append(track, copyBtn);
+
+          meta.append(top, bottom);
+          card.append(glyph, meta);
+          bindPredictionSelection(card, item, rankIdx, selectableCards);
+          grid.appendChild(card);
         });
 
-        stack.appendChild(list);
+        stack.appendChild(grid);
       }
 
       resultsContainer.replaceChildren(stack);
@@ -2020,7 +2376,7 @@
       updateSymbolDetails(null, 0, []);
       resultsContainer.innerHTML = `
         <div class="empty-state">
-          <p>Draw a symbol, upload a handwritten paper photo, or click a preset sample to inspect the normalized 32×32 tensor and Top-3 LaTeX predictions.</p>
+          <p>Draw a symbol, upload a paper photo, or click a live sample (<code>∑</code>, <code>∫</code>, <code>α</code>, <code>÷</code>, <code>∇</code>) to view the 32×32 normalized input and Top-3 LaTeX predictions.</p>
         </div>
       `;
     });
